@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peta Ekosistem Mangrove — Muara Gembong</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: #1f2937;
+    }
+    .map-shell {
+      position: relative;
+      width: 100%;
+      max-width: 1040px;
+      height: 540px;
+      min-height: 420px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #d8e1e4;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .map-shell.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      border-radius: 0;
+      border: none;
+      z-index: 9999;
+    }
+    #map { width: 100%; height: 100%; background: #d8e1e4; }
+    .leaflet-control-zoom, .leaflet-control-attribution { display: none !important; }
+    .ctrl-top-left {
+      position: absolute; top: 14px; left: 14px; z-index: 1000;
+      display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+    }
+    .ctrl-row { display: flex; flex-wrap: wrap; gap: 8px; pointer-events: auto; }
+    .ui-btn, .ui-select {
+      appearance: none; -webkit-appearance: none; background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12); color: #1f2937;
+      font-size: 13.5px; font-weight: 600; line-height: 1; padding: 11px 14px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+    .ui-btn:hover, .ui-select:hover {
+      background: #f8fafc; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    }
+    .ui-btn:active { transform: scale(0.98); }
+    .select-wrap { position: relative; display: inline-block; pointer-events: auto; }
+    .ui-select { font-weight: 500; padding: 11px 36px 11px 14px; min-width: 158px; }
+    .select-chevron {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      pointer-events: none; color: #334155;
+    }
+    .ctrl-top-right {
+      position: absolute; top: 14px; right: 14px; z-index: 1000;
+      display: flex; flex-direction: column; background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 10px;
+      overflow: hidden; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+    }
+    .zoom-btn {
+      width: 40px; height: 40px; background: #ffffff; border: none;
+      color: #111827; font-size: 20px; font-weight: 600; line-height: 1;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s ease;
+    }
+    .zoom-btn + .zoom-btn { border-top: 1px solid #e5e7eb; }
+    .zoom-btn:hover { background: #f3f4f6; }
+    .ctrl-bottom-left {
+      position: absolute; bottom: 14px; left: 14px; z-index: 1000;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+      max-width: calc(100% - 80px); pointer-events: none;
+    }
+    .legend-card {
+      pointer-events: auto; background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.06); border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12); padding: 14px 18px;
+    }
+    .legend-title {
+      font-size: 13.5px; font-weight: 700; color: #263238;
+      margin-bottom: 10px; letter-spacing: -0.01em;
+    }
+    .legend-items { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+    .legend-item {
+      display: inline-flex; align-items: center; gap: 7px; font-size: 13px;
+      color: #334155; font-weight: 500; cursor: pointer; user-select: none;
+      transition: opacity 0.15s ease;
+    }
+    .legend-item.is-muted { opacity: 0.4; text-decoration: line-through; }
+    .swatch { width: 13px; height: 13px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+    .swatch-jarang { background: #b8d88a; border: 1px solid #86ad56; }
+    .swatch-lebat { background: #1b5e20; border: 1px solid #0e3812; }
+    .swatch-sedang { background: #4caf50; border: 1px solid #2e7d32; }
+    .swatch-lain { background: #a3aaa8; border: 1px solid #757e7b; }
+    .leaflet-control-scale { margin: 0 !important; pointer-events: auto; }
+    .leaflet-control-scale-line {
+      background: rgba(255, 255, 255, 0.92) !important;
+      border: 1.5px solid #1f2937 !important;
+      border-top: 1.5px solid #1f2937 !important;
+      color: #1f2937 !important; font-size: 11px !important; font-weight: 600 !important;
+      padding: 2px 6px !important; line-height: 1.2 !important;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12) !important;
+    }
+    .ctrl-bottom-right {
+      position: absolute; bottom: 14px; right: 14px; z-index: 1000;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    }
+    .info-btn {
+      width: 34px; height: 34px; border-radius: 50%; background: #ffffff;
+      border: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.12s ease;
+    }
+    .info-btn:hover { transform: scale(1.06); }
+    .info-btn-inner {
+      width: 24px; height: 24px; border-radius: 50%; background: #111827;
+      color: #ffffff; font-family: Georgia, serif; font-size: 14px;
+      font-weight: 700; font-style: italic;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .info-popover {
+      display: none; width: 290px; max-width: calc(100vw - 48px);
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+      padding: 12px 14px; font-size: 12px; line-height: 1.5; color: #334155;
+    }
+    .info-popover.open { display: block; }
+    .info-popover h4 { font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+    .info-popover .meta { color: #64748b; font-size: 11px; margin-top: 6px; }
+    .info-actions {
+      margin-top: 10px; padding-top: 8px; border-top: 1px solid #e2e8f0;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .mini-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mini-btn {
+      font-size: 11.5px; font-weight: 600; padding: 5px 9px; border-radius: 7px;
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #1f2937; cursor: pointer;
+    }
+    .mini-btn.active { background: #1b5e20; color: #ffffff; border-color: #1b5e20; }
+    .upload-label {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px;
+      font-weight: 600; color: #1b5e20; cursor: pointer; padding: 5px 9px;
+      border-radius: 7px; border: 1px dashed #4caf50; background: #f0fdf4;
+    }
+    #geojson-upload { display: none; }
+    .leaflet-popup-content {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      font-size: 12.5px; line-height: 1.45; color: #1e293b; margin: 10px 12px;
+    }
+    .popup-badge {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; color: #ffffff; margin-top: 4px;
+    }
+    @media (max-width: 600px) {
+      body { padding: 8px; }
+      .map-shell { height: 460px; }
+      .ui-btn, .ui-select { font-size: 12.5px; padding: 9px 11px; }
+      .legend-card { padding: 11px 13px; }
+      .legend-items { gap: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="map-shell" id="map-shell">
+    <div id="map"></div>
+
+    <div class="ctrl-top-left">
+      <div class="ctrl-row">
+        <button type="button" class="ui-btn" id="btn-reset" title="Kembali ke tampilan penuh Muara Gembong">
+          Muara Gembong penuh
+        </button>
+        <button type="button" class="ui-btn" id="btn-fullscreen" title="Layar penuh">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+            <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+            <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+            <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+          </svg>
+          <span id="fullscreen-label">Layar penuh</span>
+        </button>
+      </div>
+      <div class="ctrl-row">
+        <div class="select-wrap">
+          <select id="edition-select" class="ui-select" aria-label="Edisi mangrove">
+            <option value="">Pilih edisi</option>
+            <option value="2025" selected>Mangrove 2025</option>
+            <option value="2024">Mangrove 2024</option>
+            <option value="2023">Mangrove 2023</option>
+            <option value="2022">Mangrove 2022</option>
+            <option value="2021">Mangrove 2021</option>
+          </select>
+          <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctrl-top-right">
+      <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="Perbesar">+</button>
+      <button type="button" class="zoom-btn" id="btn-zoom-out" aria-label="Perkecil">&minus;</button>
+    </div>
+
+    <div class="ctrl-bottom-left">
+      <div class="legend-card">
+        <div class="legend-title" id="legend-title">Kerapatan &middot; edisi 2025</div>
+        <div class="legend-items" id="legend-items">
+          <span class="legend-item" data-kelas="jarang"><span class="swatch swatch-jarang"></span>Jarang</span>
+          <span class="legend-item" data-kelas="lebat"><span class="swatch swatch-lebat"></span>Lebat</span>
+          <span class="legend-item" data-kelas="sedang"><span class="swatch swatch-sedang"></span>Sedang</span>
+          <span class="legend-item" data-kelas="lain"><span class="swatch swatch-lain"></span>Kelas lain / tidak tercatat</span>
+        </div>
+      </div>
+      <div id="scale-anchor"></div>
+    </div>
+
+    <div class="ctrl-bottom-right">
+      <div class="info-popover" id="info-popover" role="dialog" aria-label="Informasi dan sumber peta">
+        <h4>Peta Mangrove Muara Gembong</h4>
+        <div>
+          Titik pusat: <strong>-5.937019, 106.988089</strong><br />
+          Poligon kerapatan yang tampil saat ini adalah <strong>ilustrasi zonasi</strong> untuk pratinjau antarmuka, bukan data vektor resmi KLH/BPLH.
+        </div>
+        <div class="info-actions">
+          <div class="mini-row">
+            <button type="button" class="mini-btn active" id="base-gray">Light Gray</button>
+            <button type="button" class="mini-btn" id="base-sat">Satelit Esri</button>
+          </div>
+          <label class="upload-label" for="geojson-upload">+ Muat GeoJSON PMN asli (.geojson)</label>
+          <input type="file" id="geojson-upload" accept=".geojson,.json" />
+          <div id="upload-status" class="meta"></div>
+        </div>
+        <div class="meta">Basemap: Esri World Light Gray Canvas / World Imagery &middot; Leaflet 1.9.4</div>
+      </div>
+      <button type="button" class="info-btn" id="btn-info" aria-label="Informasi peta" title="Informasi &amp; sumber peta">
+        <span class="info-btn-inner">i</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (function () {
+      const CENTER = [-5.937019, 106.988089];
+      const DEFAULT_ZOOM = 12;
+
+      const CLASS_STYLE = {
+        lebat: { label: "Lebat", fill: "#1b5e20", stroke: "#0e3812", opacity: 0.85 },
+        sedang: { label: "Sedang", fill: "#4caf50", stroke: "#2e7d32", opacity: 0.78 },
+        jarang: { label: "Jarang", fill: "#b8d88a", stroke: "#86ad56", opacity: 0.78 },
+        lain: { label: "Kelas lain / tidak tercatat", fill: "#a3aaa8", stroke: "#757e7b", opacity: 0.72 }
+      };
+
+      const map = L.map("map", {
+        center: CENTER, zoom: DEFAULT_ZOOM, minZoom: 10, maxZoom: 18,
+        zoomControl: false, attributionControl: false
+      });
+
+      const lightGrayBase = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom: 16 }
+      ).addTo(map);
+      const lightGrayLabels = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom: 16 }
+      ).addTo(map);
+      const satelliteBase = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom: 18 }
+      );
+
+      const scaleCtrl = L.control.scale({
+        position: "bottomleft", metric: true, imperial: false, maxWidth: 110
+      }).addTo(map);
+      document.getElementById("scale-anchor").appendChild(scaleCtrl.getContainer());
+
+      const centerPin = L.circleMarker(CENTER, {
+        radius: 6, color: "#0e3812", weight: 2, fillColor: "#ffffff", fillOpacity: 1
+      }).addTo(map).bindPopup(
+        "<strong>Titik Fokus Muara Gembong</strong><br>Koordinat: -5.937019, 106.988089<br>" +
+        "<span style='color:#64748b;font-size:11px;'>Kecamatan Muara Gembong, Kab. Bekasi</span>"
+      );
+
+      const DEMO_FEATURES = [
+        {
+          nama: "Pesisir Utara Pantai Bahagia", desa: "Desa Pantai Bahagia",
+          kelasByYear: { "2025": "lebat", "2024": "lebat", "2023": "lebat", "2022": "sedang", "2021": "sedang" },
+          coords: [[-5.9225, 106.9780], [-5.9185, 106.9875], [-5.9210, 106.9990], [-5.9295, 107.0010], [-5.9320, 106.9910], [-5.9290, 106.9805]]
+        },
+        {
+          nama: "Muara Citarum — Blok Barat", desa: "Desa Pantai Bahagia",
+          kelasByYear: { "2025": "lebat", "2024": "lebat", "2023": "sedang", "2022": "sedang", "2021": "jarang" },
+          coords: [[-5.9350, 106.9685], [-5.9310, 106.9795], [-5.9385, 106.9860], [-5.9445, 106.9800], [-5.9425, 106.9690]]
+        },
+        {
+          nama: "Kawasan Konservasi Pantai Mekar", desa: "Desa Pantai Mekar",
+          kelasByYear: { "2025": "sedang", "2024": "sedang", "2023": "sedang", "2022": "jarang", "2021": "jarang" },
+          coords: [[-5.9405, 106.9890], [-5.9345, 106.9980], [-5.9390, 107.0110], [-5.9485, 107.0095], [-5.9505, 106.9960]]
+        },
+        {
+          nama: "Pesisir Pantai Sederhana", desa: "Desa Pantai Sederhana",
+          kelasByYear: { "2025": "jarang", "2024": "jarang", "2023": "jarang", "2022": "lain", "2021": "lain" },
+          coords: [[-5.9510, 106.9820], [-5.9490, 106.9935], [-5.9565, 106.9985], [-5.9625, 106.9910], [-5.9585, 106.9805]]
+        },
+        {
+          nama: "Blok Timur Pantai Bakti", desa: "Desa Pantai Bakti",
+          kelasByYear: { "2025": "sedang", "2024": "sedang", "2023": "jarang", "2022": "jarang", "2021": "jarang" },
+          coords: [[-5.9255, 107.0065], [-5.9235, 107.0205], [-5.9335, 107.0235], [-5.9380, 107.0125]]
+        },
+        {
+          nama: "Area Tambak & Rehabilitasi Pantai Harapan Jaya", desa: "Desa Pantai Harapan Jaya",
+          kelasByYear: { "2025": "lain", "2024": "lain", "2023": "lain", "2022": "lain", "2021": "lain" },
+          coords: [[-5.9630, 106.9985], [-5.9570, 107.0110], [-5.9660, 107.0175], [-5.9735, 107.0065]]
+        }
+      ];
+
+      let overlayGroup = L.layerGroup().addTo(map);
+      let customGeoJsonLayer = null;
+      let activeEdition = "2025";
+      const hiddenClasses = new Set();
+
+      function normalizeClass(raw) {
+        const v = String(raw || "").toLowerCase();
+        if (v.includes("lebat") || v.includes("padat") || v.includes("dense")) return "lebat";
+        if (v.includes("sedang") || v.includes("medium")) return "sedang";
+        if (v.includes("jarang") || v.includes("sparse")) return "jarang";
+        return "lain";
+      }
+
+      function renderOverlay() {
+        const titleEl = document.getElementById("legend-title");
+        overlayGroup.clearLayers();
+        if (!activeEdition) {
+          titleEl.textContent = "Kerapatan · tidak ada edisi dipilih";
+          return;
+        }
+        titleEl.textContent = customGeoJsonLayer
+          ? "Kerapatan · GeoJSON kustom (" + activeEdition + ")"
+          : "Kerapatan · edisi " + activeEdition;
+
+        if (customGeoJsonLayer) {
+          customGeoJsonLayer.eachLayer(function (layer) {
+            const props = (layer.feature && layer.feature.properties) || {};
+            const kelasKey = normalizeClass(props.kerapatan || props.kelas || props.density || props.class || props.KET);
+            if (hiddenClasses.has(kelasKey)) {
+              layer.setStyle({ fillOpacity: 0, opacity: 0 });
+            } else {
+              const st = CLASS_STYLE[kelasKey];
+              layer.setStyle({ color: st.stroke, weight: 1.2, fillColor: st.fill, fillOpacity: st.opacity, opacity: 0.9 });
+            }
+          });
+          overlayGroup.addLayer(customGeoJsonLayer);
+          return;
+        }
+
+        DEMO_FEATURES.forEach(function (f) {
+          const kelasKey = f.kelasByYear[activeEdition] || "lain";
+          if (hiddenClasses.has(kelasKey)) return;
+          const st = CLASS_STYLE[kelasKey];
+          const poly = L.polygon(f.coords, { color: st.stroke, weight: 1.2, fillColor: st.fill, fillOpacity: st.opacity });
+          poly.bindPopup(
+            "<strong>" + f.nama + "</strong><br>" + f.desa + " &middot; Edisi " + activeEdition + "<br>" +
+            "<span class='popup-badge' style='background:" + st.fill + ";'>" + st.label + "</span><br>" +
+            "<span style='color:#64748b;font-size:11px;display:inline-block;margin-top:4px;'>Poligon ilustrasi (muat GeoJSON resmi di tombol i).</span>"
+          );
+          overlayGroup.addLayer(poly);
+        });
+      }
+
+      renderOverlay();
+
+      document.getElementById("btn-reset").addEventListener("click", function () {
+        map.flyTo(CENTER, DEFAULT_ZOOM, { duration: 0.55 });
+      });
+      document.getElementById("btn-zoom-in").addEventListener("click", function () { map.zoomIn(); });
+      document.getElementById("btn-zoom-out").addEventListener("click", function () { map.zoomOut(); });
+
+      const shell = document.getElementById("map-shell");
+      const fsLabel = document.getElementById("fullscreen-label");
+      function updateFsState(isFs) {
+        shell.classList.toggle("is-fullscreen", isFs);
+        fsLabel.textContent = isFs ? "Keluar layar penuh" : "Layar penuh";
+        setTimeout(function () { map.invalidateSize(); }, 180);
+      }
+      document.getElementById("btn-fullscreen").addEventListener("click", function () {
+        const isNativeFs = !!document.fullscreenElement;
+        const isCssFs = shell.classList.contains("is-fullscreen");
+        if (!isNativeFs && !isCssFs) {
+          if (shell.requestFullscreen) {
+            shell.requestFullscreen().then(function () { updateFsState(true); }).catch(function () { updateFsState(true); });
+          } else { updateFsState(true); }
+        } else {
+          if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(function () {}); }
+          updateFsState(false);
+        }
+      });
+      document.addEventListener("fullscreenchange", function () { updateFsState(!!document.fullscreenElement); });
+
+      document.getElementById("edition-select").addEventListener("change", function (e) {
+        activeEdition = e.target.value;
+        renderOverlay();
+      });
+
+      document.querySelectorAll(".legend-item").forEach(function (el) {
+        el.addEventListener("click", function () {
+          const k = el.getAttribute("data-kelas");
+          if (hiddenClasses.has(k)) { hiddenClasses.delete(k); el.classList.remove("is-muted"); }
+          else { hiddenClasses.add(k); el.classList.add("is-muted"); }
+          renderOverlay();
+        });
+      });
+
+      const btnInfo = document.getElementById("btn-info");
+      const infoPopover = document.getElementById("info-popover");
+      btnInfo.addEventListener("click", function (e) { e.stopPropagation(); infoPopover.classList.toggle("open"); });
+      infoPopover.addEventListener("click", function (e) { e.stopPropagation(); });
+      document.addEventListener("click", function () { infoPopover.classList.remove("open"); });
+
+      const btnGray = document.getElementById("base-gray");
+      const btnSat = document.getElementById("base-sat");
+      btnGray.addEventListener("click", function () {
+        if (!map.hasLayer(lightGrayBase)) {
+          map.removeLayer(satelliteBase);
+          lightGrayBase.addTo(map);
+          lightGrayLabels.addTo(map);
+        }
+        btnGray.classList.add("active"); btnSat.classList.remove("active");
+      });
+      btnSat.addEventListener("click", function () {
+        if (!map.hasLayer(satelliteBase)) {
+          map.removeLayer(lightGrayBase);
+          map.removeLayer(lightGrayLabels);
+          satelliteBase.addTo(map);
+        }
+        btnSat.classList.add("active"); btnGray.classList.remove("active");
+      });
+
+      document.getElementById("geojson-upload").addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        const statusEl = document.getElementById("upload-status");
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const data = JSON.parse(String(ev.target.result));
+            customGeoJsonLayer = L.geoJSON(data, {
+              onEachFeature: function (feature, layer) {
+                const p = feature.properties || {};
+                const nama = p.nama || p.name || p.DESA || p.WADMKD || "Poligon Mangrove";
+                const kelasRaw = p.kerapatan || p.kelas || p.density || p.class || p.KET || "Tidak tercatat";
+                const st = CLASS_STYLE[normalizeClass(kelasRaw)];
+                layer.bindPopup("<strong>" + nama + "</strong><br><span class='popup-badge' style='background:" + st.fill + ";'>" + kelasRaw + "</span>");
+              }
+            });
+            activeEdition = activeEdition || "2025";
+            document.getElementById("edition-select").value = activeEdition;
+            renderOverlay();
+            const bounds = customGeoJsonLayer.getBounds();
+            if (bounds.isValid()) { map.fitBounds(bounds, { padding: [24, 24] }); }
+            statusEl.textContent = "Berhasil memuat: " + file.name;
+          } catch (err) {
+            statusEl.textContent = "Format JSON/GeoJSON tidak valid.";
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      centerPin.bringToFront();
+    })();
+  </script>
+</body>
+</html>
