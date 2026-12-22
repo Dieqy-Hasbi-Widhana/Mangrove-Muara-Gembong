@@ -1,1003 +1,594 @@
-&lt;!DOCTYPE html&gt;
-
-&lt;html lang=&quot;id&quot;&gt;
-
-&lt;head&gt;
-
-  &lt;meta charset=&quot;UTF-8&quot; /&gt;
-
-  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;
-
-  &lt;title&gt;Peta Ekosistem Mangrove 2021–2025 — Muara Gembong / Ci Tarum&lt;/title&gt;
-
-  &lt;link rel=&quot;stylesheet&quot; href=&quot;https://unpkg.com/leaflet@1.9.4/dist/leaflet.css&quot; /&gt;
-
-  &lt;style&gt;
-
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peta Ekosistem Mangrove 2021–2025 — Muara Gembong / Ci Tarum</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
-
-      font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Inter, Arial, sans-serif;
-
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       background: #e9eff1;
-
       min-height: 100vh;
-
       display: flex;
-
       align-items: center;
-
       justify-content: center;
-
       padding: 14px;
-
       color: #1f2937;
-
     }
-
     .map-shell {
-
       position: relative;
-
       width: 100%;
-
-      max-width: 1040px;
-
-      height: 580px;
-
-      min-height: 440px;
-
+      max-width: 1120px;
+      height: 640px;
       border-radius: 14px;
-
       overflow: hidden;
-
-      background: #cfd9dc;
-
-      border: 1px solid #cbd5e1;
-
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-
+      background: #cfe0e2;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      border: 1px solid rgba(15, 23, 42, 0.08);
     }
+    #map { width: 100%; height: 100%; background: #cfe0e2; }
 
-    .map-shell.is-fullscreen {
-
-      position: fixed; inset: 0; width: 100vw; height: 100vh;
-
-      max-width: none; border-radius: 0; border: none; z-index: 9999;
-
+    .card-btn {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1f2937;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      user-select: none;
     }
-
-    #map { width: 100%; height: 100%; background: #cfd9dc; }
-
-    .leaflet-control-zoom, .leaflet-control-attribution { display: none !important; }
-
-
+    .card-btn:hover { background: #f8fafc; }
+    .card-btn:active { transform: scale(0.98); }
 
     .ctrl-top-left {
-
-      position: absolute; top: 14px; left: 14px; z-index: 1000;
-
-      display: flex; flex-direction: column; gap: 10px; pointer-events: none;
-
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      align-items: flex-start;
     }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    .ctrl-row { display: flex; flex-wrap: wrap; gap: 8px; pointer-events: auto; }
-
-    .ui-btn, .ui-select {
-
-      appearance: none; -webkit-appearance: none; background: #ffffff;
-
-      border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 10px;
-
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12); color: #1f2937;
-
-      font-size: 13.5px; font-weight: 600; line-height: 1; padding: 11px 14px;
-
-      cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
-
-      transition: background 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
-
+    .select-wrap { position: relative; display: inline-block; }
+    .edition-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 10px;
+      padding: 9px 36px 9px 14px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #1f2937;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      cursor: pointer;
+      min-width: 170px;
     }
-
-    .ui-btn:hover, .ui-select:hover {
-
-      background: #f8fafc; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
-
-    }
-
-    .ui-btn:active { transform: scale(0.98); }
-
-    .select-wrap { position: relative; display: inline-block; pointer-events: auto; }
-
-    .ui-select { font-weight: 500; padding: 11px 36px 11px 14px; min-width: 158px; }
-
     .select-chevron {
-
-      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-
-      pointer-events: none; color: #334155;
-
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: #374151;
     }
-
-
 
     .ctrl-top-right {
-
-      position: absolute; top: 14px; right: 14px; z-index: 1000;
-
-      display: flex; flex-direction: column; background: #ffffff;
-
-      border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 10px;
-
-      overflow: hidden; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
-
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
-
     .zoom-btn {
-
-      width: 40px; height: 40px; background: #ffffff; border: none;
-
-      color: #111827; font-size: 20px; font-weight: 600; line-height: 1;
-
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-
+      width: 38px;
+      height: 38px;
+      border: none;
+      background: #ffffff;
+      color: #1f2937;
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-
-    .zoom-btn + .zoom-btn { border-top: 1px solid #e5e7eb; }
-
-    .zoom-btn:hover { background: #f3f4f6; }
-
-
+    .zoom-btn:hover { background: #f8fafc; }
+    .zoom-btn + .zoom-btn { border-top: 1px solid rgba(15, 23, 42, 0.08); }
 
     .ctrl-bottom-left {
-
-      position: absolute; bottom: 14px; left: 14px; z-index: 1000;
-
-      display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
-
-      max-width: calc(100% - 80px); pointer-events: none;
-
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: calc(100% - 80px);
     }
-
     .legend-card {
-
-      pointer-events: auto; background: #ffffff;
-
-      border: 1px solid rgba(15, 23, 42, 0.06); border-radius: 12px;
-
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12); padding: 14px 18px;
-
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.09);
+      backdrop-filter: blur(4px);
     }
-
     .legend-title {
-
-      font-size: 13.5px; font-weight: 700; color: #263238;
-
-      margin-bottom: 10px; letter-spacing: -0.01em;
-
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 9px;
     }
-
-    .legend-items { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
     .legend-item {
-
-      display: inline-flex; align-items: center; gap: 7px; font-size: 13px;
-
-      color: #334155; font-weight: 500; cursor: pointer; user-select: none;
-
-      transition: opacity 0.15s ease;
-
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: #334155;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    .legend-item:hover { background: rgba(15, 23, 42, 0.04); }
+    .legend-item.muted { opacity: 0.38; text-decoration: line-through; }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
     }
 
-    .legend-item.is-muted { opacity: 0.35; text-decoration: line-through; }
-
-    .swatch { width: 13px; height: 13px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
-
-    .swatch-jarang { background: #c5e1a6; border: 1px solid #9dbf78; }
-
-    .swatch-lebat { background: #275f1f; border: 1px solid #1b4415; }
-
-    .swatch-sedang { background: #66ba6a; border: 1px solid #48944c; }
-
-    .swatch-lain { background: #a6b1ad; border: 1px solid #838f8b; }
-
-
-
-    .leaflet-control-scale { margin: 0 !important; pointer-events: auto; }
-
-    .leaflet-control-scale-line {
-
-      background: rgba(255, 255, 255, 0.92) !important;
-
-      border: 1.5px solid #1f2937 !important;
-
-      border-top: 1.5px solid #1f2937 !important;
-
-      color: #1f2937 !important; font-size: 11px !important; font-weight: 600 !important;
-
-      padding: 2px 6px !important; line-height: 1.2 !important;
-
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12) !important;
-
+    .scale-wrap {
+      background: rgba(255, 255, 255, 0.88);
+      padding: 2px 6px 3px 6px;
+      border-left: 2px solid #1f2937;
+      border-right: 2px solid #1f2937;
+      border-bottom: 2px solid #1f2937;
+      font-size: 11px;
+      font-weight: 600;
+      color: #1f2937;
+      line-height: 1.2;
+      min-width: 72px;
+      text-align: center;
     }
-
-
 
     .ctrl-bottom-right {
-
-      position: absolute; bottom: 14px; right: 14px; z-index: 1000;
-
-      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
-
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
     }
-
     .info-btn {
-
-      width: 34px; height: 34px; border-radius: 50%; background: #ffffff;
-
-      border: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
-
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-
-      transition: transform 0.12s ease;
-
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      background: #111827;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-
-    .info-btn:hover { transform: scale(1.06); }
-
-    .info-btn-inner {
-
-      width: 24px; height: 24px; border-radius: 50%; background: #111827;
-
-      color: #ffffff; font-family: Georgia, serif; font-size: 14px;
-
-      font-weight: 700; font-style: italic;
-
-      display: flex; align-items: center; justify-content: center;
-
-    }
+    .info-btn-inner { font-family: Georgia, serif; font-style: italic; }
 
     .info-popover {
-
-      display: none; width: 320px; max-width: calc(100vw - 48px);
-
-      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
-
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
-
-      padding: 13px 14px; font-size: 12px; line-height: 1.5; color: #334155;
-
+      display: none;
+      width: 310px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 12px;
+      padding: 13px 14px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+      font-size: 12px;
+      line-height: 1.45;
+      color: #334155;
     }
-
     .info-popover.open { display: block; }
-
-    .info-popover h4 { font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
-
-    .info-popover .meta { color: #64748b; font-size: 11px; margin-top: 6px; }
-
+    .info-popover h4 { font-size: 13px; color: #0f172a; margin-bottom: 6px; }
     .stat-grid {
-
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px;
-
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 9px 0;
     }
-
     .stat-box {
-
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; text-align: center;
-
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 6px 5px;
+      text-align: center;
     }
-
-    .stat-box strong { display: block; font-size: 12px; color: #0f172a; }
-
-    .stat-box span { font-size: 10px; color: #64748b; }
-
-    .info-actions {
-
-      margin-top: 10px; padding-top: 8px; border-top: 1px solid #e2e8f0;
-
-      display: flex; flex-direction: column; gap: 7px;
-
-    }
-
-    .mini-row { display: flex; gap: 6px; flex-wrap: wrap; }
-
+    .stat-box strong { display: block; font-size: 12.5px; color: #0f172a; }
+    .stat-box span { font-size: 10.5px; color: #475569; }
+    .info-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .mini-row { display: flex; gap: 6px; }
     .mini-btn {
-
-      font-size: 11.5px; font-weight: 600; padding: 6px 10px; border-radius: 7px;
-
-      border: 1px solid #cbd5e1; background: #f8fafc; color: #1f2937; cursor: pointer;
-
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #1e293b;
     }
-
-    .mini-btn.active { background: #275f1f; color: #ffffff; border-color: #275f1f; }
-
+    .mini-btn.active { background: #14532d; color: #ffffff; border-color: #14532d; }
     .upload-label {
-
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-
-      font-size: 11.5px; font-weight: 600; color: #275f1f; cursor: pointer;
-
-      padding: 7px 10px; border-radius: 8px; border: 1px dashed #66ba6a;
-
-      background: #f0fdf4; width: 100%;
-
+      display: block;
+      text-align: center;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px dashed #64748b;
+      background: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: pointer;
     }
-
     #geojson-upload { display: none; }
-
-    .leaflet-popup-content {
-
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-
-      font-size: 12.5px; line-height: 1.45; color: #1e293b; margin: 10px 12px;
-
-    }
-
-    .popup-badge {
-
-      display: inline-block; padding: 2px 8px; border-radius: 999px;
-
-      font-size: 11px; font-weight: 700; color: #ffffff; margin-top: 4px;
-
-    }
-
-    @media (max-width: 600px) {
-
-      body { padding: 8px; }
-
-      .map-shell { height: 460px; }
-
-      .ui-btn, .ui-select { font-size: 12.5px; padding: 9px 11px; }
-
-      .legend-card { padding: 11px 13px; }
-
-      .legend-items { gap: 8px 12px; }
-
-    }
-
-  &lt;/style&gt;
-
-&lt;/head&gt;
-
-&lt;body&gt;
-
-  &lt;div class=&quot;map-shell&quot; id=&quot;map-shell&quot;&gt;
-
-    &lt;div id=&quot;map&quot;&gt;&lt;/div&gt;
-
-
+    .meta { font-size: 10.5px; color: #64748b; margin-top: 7px; }
+    .leaflet-control-attribution { display: none !important; }
+    .leaflet-control-zoom { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="map-shell" id="map-shell">
+    <div id="map"></div>
 
     <div class="ctrl-top-left">
-
-      <div class="ctrl-row">
-
-        <button type="button" class="ui-btn" id="btn-reset" title="Kembali ke tampilan penuh area Muara Gembong">
-
-          Area penuh
-
-        </button>
-
-        <button type="button" class="ui-btn" id="btn-fullscreen" title="Layar penuh">
-
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-
-            <path d="M8 3H5a2 2 0 0 0-2 2v3" />
-
-            <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
-
-            <path d="M3 16v3a2 2 0 0 0 2 2h3" />
-
-            <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
-
+      <div class="btn-row">
+        <button type="button" class="card-btn" id="btn-fit">Area penuh</button>
+        <button type="button" class="card-btn" id="btn-full">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
           </svg>
-
-          <span id="fullscreen-label">Layar penuh</span>
-
+          <span id="btn-full-label">Layar penuh</span>
         </button>
-
       </div>
-
-      <div class="ctrl-row">
-
-        <div class="select-wrap">
-
-          <select id="edition-select" class="ui-select" aria-label="Edisi mangrove">
-
-            <option value="">Sembunyikan layer</option>
-
-            <option value="2025">Mangrove 2025</option>
-
-            <option value="2024">Mangrove 2024</option>
-
-            <option value="2023">Mangrove 2023</option>
-
-            <option value="2022">Mangrove 2022</option>
-
-            <option value="2021" selected>Mangrove 2021</option>
-
-          </select>
-
-          <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-
-            <polyline points="6 9 12 15 18 9" />
-
-          </svg>
-
-        </div>
-
+      <div class="select-wrap">
+        <select id="edition-select" class="edition-select" aria-label="Pilih edisi mangrove">
+          <option value="">Sembunyikan layer</option>
+          <option value="2025">Mangrove 2025</option>
+          <option value="2024">Mangrove 2024</option>
+          <option value="2023">Mangrove 2023</option>
+          <option value="2022">Mangrove 2022</option>
+          <option value="2021" selected>Mangrove 2021</option>
+        </select>
+        <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M6 9l6 6 6-6"/>
+        </svg>
       </div>
-
     </div>
-
-
 
     <div class="ctrl-top-right">
-
       <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="Perbesar">+</button>
-
       <button type="button" class="zoom-btn" id="btn-zoom-out" aria-label="Perkecil">&minus;</button>
-
     </div>
-
-
 
     <div class="ctrl-bottom-left">
-
       <div class="legend-card">
-
         <div class="legend-title" id="legend-title">Kerapatan &middot; edisi 2021</div>
-
         <div class="legend-items" id="legend-items">
-
-          <span class="legend-item" data-kelas="jarang" title="Filter kelas Jarang">
-
-            <span class="swatch swatch-jarang"></span>Jarang
-
-          </span>
-
-          <span class="legend-item" data-kelas="lebat" title="Filter kelas Lebat">
-
-            <span class="swatch swatch-lebat"></span>Lebat
-
-          </span>
-
-          <span class="legend-item" data-kelas="sedang" title="Filter kelas Sedang">
-
-            <span class="swatch swatch-sedang"></span>Sedang
-
-          </span>
-
-          <span class="legend-item" data-kelas="lain" title="Filter kelas lain">
-
-            <span class="swatch swatch-lain"></span>Kelas lain / tidak tercatat
-
-          </span>
-
+          <div class="legend-item" data-cls="jarang">
+            <span class="swatch" style="background:#c5e1a6;border:1px solid #a8c78d;"></span>Jarang
+          </div>
+          <div class="legend-item" data-cls="lebat">
+            <span class="swatch" style="background:#275f1f;"></span>Lebat
+          </div>
+          <div class="legend-item" data-cls="sedang">
+            <span class="swatch" style="background:#66ba6a;"></span>Sedang
+          </div>
+          <div class="legend-item" data-cls="lain">
+            <span class="swatch" style="background:#a6b1ad;"></span>Kelas lain / tidak tercatat
+          </div>
         </div>
-
       </div>
-
-      <div id="scale-anchor"></div>
-
+      <div class="scale-wrap" id="scale-label">300 m</div>
     </div>
-
-
 
     <div class="ctrl-bottom-right">
-
       <div class="info-popover" id="info-popover" role="dialog" aria-label="Informasi dan statistik edisi">
-
         <h4 id="info-title">Mangrove 2021 — Muara Gembong / Ci Tarum</h4>
-
-        <div id="info-desc">
-
-          Poligon vektor hasil digitasi langsung dari tangkapan layar <strong>PPEPD KLH/BPLH</strong> (skala <code>300 m</code> = 52 px &rarr; <strong>5,77 m/px</strong>).
-
-        </div>
-
+        <div id="info-desc">Memuat data poligon dari <code>data-mangrove-2021-2025.json</code>...</div>
         <div class="stat-grid" id="stat-grid"></div>
-
         <div class="info-actions">
-
           <div class="mini-row">
-
             <button type="button" class="mini-btn active" id="base-gray">Light Gray</button>
-
             <button type="button" class="mini-btn" id="base-sat">Satelit Esri</button>
-
           </div>
-
           <label class="upload-label" for="geojson-upload">+ Ganti dengan GeoJSON Resmi (.geojson)</label>
-
           <input type="file" id="geojson-upload" accept=".geojson,.json" />
-
           <div id="upload-status" class="meta"></div>
-
         </div>
-
         <div class="meta">
-
           Warna peta: Lebat #346f3b &middot; Sedang #7db981 &middot; Jarang #c9e0b5<br />
-
           Basemap: Esri World Light Gray Canvas / World Imagery
-
         </div>
-
       </div>
-
       <button type="button" class="info-btn" id="btn-info" aria-label="Informasi peta" title="Informasi &amp; statistik edisi">
-
         <span class="info-btn-inner">i</span>
-
       </button>
-
     </div>
+  </div>
 
-  &lt;/div&gt;
-
-
-
-  &lt;script src=&quot;https://unpkg.com/leaflet@1.9.4/dist/leaflet.js&quot;&gt;&lt;/script&gt;
-
-  &lt;script&gt;
-
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
     (function () {
-
       const TARGET_BOUNDS = [
-
         [-5.951445, 106.967369],
-
         [-5.916675, 107.021772]
-
       ];
 
-
-
       const CLASS_STYLE = {
-
-        lebat: { label: &quot;Lebat&quot;, fill: &quot;#346f3b&quot;, stroke: &quot;#275f1f&quot;, opacity: 0.90, text: &quot;#ffffff&quot; },
-
-        sedang: { label: &quot;Sedang&quot;, fill: &quot;#7db981&quot;, stroke: &quot;#5da661&quot;, opacity: 0.88, text: &quot;#0f2e12&quot; },
-
-        jarang: { label: &quot;Jarang&quot;, fill: &quot;#c9e0b5&quot;, stroke: &quot;#a8c78d&quot;, opacity: 0.88, text: &quot;#263b17&quot; },
-
-        lain: { label: &quot;Kelas lain / tidak tercatat&quot;, fill: &quot;#a6b1ad&quot;, stroke: &quot;#7f8c88&quot;, opacity: 0.72, text: &quot;#1e293b&quot; }
-
+        lebat: { label: "Lebat", fill: "#346f3b", stroke: "#275f1f", opacity: 0.90 },
+        sedang: { label: "Sedang", fill: "#7db981", stroke: "#5da661", opacity: 0.88 },
+        jarang: { label: "Jarang", fill: "#c9e0b5", stroke: "#a8c78d", opacity: 0.88 },
+        lain: { label: "Kelas lain / tidak tercatat", fill: "#a6b1ad", stroke: "#7f8c88", opacity: 0.72 }
       };
 
-
-
-      const DATA_BY_YEAR = {&quot;2025&quot;:[{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:1.08,&quot;c&quot;:[[-5.949543,107.016246],[-5.949965,107.015874],[-5.950124,107.015874],[-5.950916,107.016459],[-5.951392,107.016459],[-5.951392,107.01699],[-5.950547,107.016618],[-5.949543,107.016459]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.31,&quot;c&quot;:[[-5.939397,106.994039],[-5.939397,106.993827],[-5.939661,106.993561],[-5.940031,106.993614],[-5.939978,106.993986]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:32.36,&quot;c&quot;:[[-5.937283,107.006365],[-5.938076,107.006205],[-5.938604,107.005833],[-5.938974,107.005727],[-5.939714,107.006577],[-5.939608,107.007321],[-5.93982,107.007959],[-5.940295,107.007746],[-5.940612,107.007852],[-5.941933,107.009074],[-5.944892,107.011146],[-5.945738,107.012049],[-5.947059,107.012687],[-5.948697,107.013909],[-5.949754,107.01444],[-5.950705,107.01529],[-5.951392,107.015556],[-5.951392,107.015874],[-5.95023,107.015237],[-5.949331,107.014546],[-5.948327,107.014068],[-5.947587,107.013909],[-5.947323,107.013962],[-5.947376,107.014599],[-5.948063,107.014971],[-5.948222,107.015343],[-5.948116,107.015821],[-5.947957,107.015874],[-5.9469,107.015396],[-5.946953,107.015078],[-5.945844,107.014546],[-5.945791,107.014387],[-5.946002,107.013856],[-5.944892,107.013165],[-5.944734,107.013165],[-5.944258,107.013802],[-5.943466,107.013484],[-5.943413,107.013271],[-5.943783,107.012315],[-5.943254,107.011943],[-5.94299,107.012102],[-5.94262,107.01274],[-5.942409,107.01274],[-5.941352,107.012209],[-5.941352,107.011996],[-5.941828,107.011093],[-5.941035,107.010455],[-5.941194,107.010084],[-5.940559,107.009446],[-5.940084,107.009659],[-5.939661,107.009234],[-5.939608,107.009021],[-5.93982,107.008862],[-5.93982,107.008649],[-5.939608,107.008384],[-5.939344,107.008437],[-5.938763,107.008862],[-5.937864,107.009712],[-5.937495,107.009712],[-5.937495,107.009021],[-5.937706,107.008702],[-5.937653,107.008171],[-5.938234,107.008118],[-5.938921,107.007852],[-5.938974,107.007693],[-5.938551,107.007268],[-5.937495,107.007268]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:1.48,&quot;c&quot;:[[-5.935064,106.997386],[-5.935275,106.996802],[-5.935592,106.996483],[-5.935592,106.996217],[-5.936226,106.995686],[-5.93686,106.994305],[-5.937495,106.993986],[-5.937442,106.994411],[-5.935222,106.997333]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:49.11,&quot;c&quot;:[[-5.933479,107.003921],[-5.933267,107.003071],[-5.933267,107.002327],[-5.933479,107.002274],[-5.933267,107.001158],[-5.933584,106.999724],[-5.93369,106.999618],[-5.934166,106.999618],[-5.936649,107.000096],[-5.937495,106.998236],[-5.937547,106.997705],[-5.937917,106.99728],[-5.938076,106.996058],[-5.93834,106.995261],[-5.938604,106.994942],[-5.93945,106.995208],[-5.939714,106.994305],[-5.939925,106.994305],[-5.94019,106.994039],[-5.940295,106.993614],[-5.939872,106.993295],[-5.940295,106.992499],[-5.940137,106.992233],[-5.939291,106.991914],[-5.938763,106.992499],[-5.93871,106.992764],[-5.938182,106.99303],[-5.938023,106.992658],[-5.938604,106.992339],[-5.939027,106.991861],[-5.940031,106.991277],[-5.941088,106.99133],[-5.942198,106.991702],[-5.942462,106.99202],[-5.942409,106.992233],[-5.94188,106.992552],[-5.941246,106.993349],[-5.940929,106.995367],[-5.940718,106.995527],[-5.940507,106.996111],[-5.940242,106.997705],[-5.939978,106.997971],[-5.939608,106.997971],[-5.939555,106.998608],[-5.939186,106.999033],[-5.939186,106.999193],[-5.93945,106.999405],[-5.93945,106.999618],[-5.939238,106.999777],[-5.938393,106.999724],[-5.938023,106.999936],[-5.938076,107.000096],[-5.93834,107.000096],[-5.938763,107.000361],[-5.938974,107.000839],[-5.939027,107.001371],[-5.939186,107.00153],[-5.939186,107.001902],[-5.938921,107.00238],[-5.938604,107.00408],[-5.937812,107.004558],[-5.936966,107.004612],[-5.936755,107.00424],[-5.936543,107.003177],[-5.934588,107.00323],[-5.93443,107.003655],[-5.934166,107.003815]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:1.07,&quot;c&quot;:[[-5.932686,107.020762],[-5.933267,107.020815],[-5.93332,107.020922],[-5.933901,107.020762],[-5.934007,107.021187],[-5.933584,107.021718],[-5.933056,107.021718]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.41,&quot;c&quot;:[[-5.931629,107.020443],[-5.931629,107.020231],[-5.932052,107.020018],[-5.932792,107.020231],[-5.932633,107.020496],[-5.932369,107.020337]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:64.65,&quot;c&quot;:[[-5.930784,107.003815],[-5.930519,107.003443],[-5.930467,107.003018],[-5.930572,107.002646],[-5.931101,107.001902],[-5.930995,107.000893],[-5.930202,107.000468],[-5.929938,107.000468],[-5.929568,107.000999],[-5.92941,107.00153],[-5.929198,107.001583],[-5.929093,107.001318],[-5.929832,107.000149],[-5.930784,106.997811],[-5.930889,106.996058],[-5.931365,106.994677],[-5.931365,106.994358],[-5.931259,106.994305],[-5.931365,106.992924],[-5.93221,106.988886],[-5.932844,106.987823],[-5.934007,106.98692],[-5.9348,106.986708],[-5.935856,106.986708],[-5.936808,106.987398],[-5.936649,106.98862],[-5.936913,106.989098],[-5.936966,106.990852],[-5.936755,106.991861],[-5.936385,106.992817],[-5.934483,106.996324],[-5.933848,106.996324],[-5.933584,106.995899],[-5.933056,106.995474],[-5.932633,106.995421],[-5.932527,106.995527],[-5.932316,106.996696],[-5.931999,106.996696],[-5.93184,106.997014],[-5.932105,106.99728],[-5.931576,106.99898],[-5.93258,106.999405],[-5.932633,106.999564],[-5.932316,107.000627],[-5.931999,107.000468],[-5.931365,107.000627],[-5.931629,107.001158],[-5.932052,107.001477],[-5.93221,107.001796],[-5.93221,107.002646],[-5.93184,107.003655],[-5.931471,107.003815]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.97,&quot;c&quot;:[[-5.925975,107.021718],[-5.925922,107.021134],[-5.926081,107.020868],[-5.926398,107.020656],[-5.92682,107.020603],[-5.926715,107.020868],[-5.926292,107.020922],[-5.926081,107.021134],[-5.926081,107.0214],[-5.926398,107.021453],[-5.927138,107.020868],[-5.92719,107.020443],[-5.927032,107.02039],[-5.927085,107.020231],[-5.927349,107.020231],[-5.927613,107.020443],[-5.927613,107.020656],[-5.926662,107.021453],[-5.926503,107.021718]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.71,&quot;c&quot;:[[-5.924865,107.02055],[-5.925288,107.020656],[-5.925605,107.020496],[-5.925711,107.020603],[-5.925341,107.021134],[-5.925394,107.021718],[-5.925288,107.021718],[-5.925235,107.0214],[-5.924654,107.020922]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:6.34,&quot;c&quot;:[[-5.924601,107.007587],[-5.924707,107.007162],[-5.926503,107.005515],[-5.927877,107.003655],[-5.928406,107.003071],[-5.928617,107.003071],[-5.928617,107.003336],[-5.928194,107.003974],[-5.9283,107.00408],[-5.928617,107.004027],[-5.928828,107.004186],[-5.928934,107.004877],[-5.928406,107.005462],[-5.928089,107.005621],[-5.928089,107.00578],[-5.928247,107.005833],[-5.928247,107.006205],[-5.927877,107.006737],[-5.927455,107.007055],[-5.927296,107.007002],[-5.927296,107.006843],[-5.92793,107.006312],[-5.927824,107.00594],[-5.927507,107.005887],[-5.927138,107.006258],[-5.926451,107.006152]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:1.15,&quot;c&quot;:[[-5.923597,107.018903],[-5.923808,107.018743],[-5.923967,107.01885],[-5.924231,107.018796],[-5.924443,107.019009],[-5.92439,107.019487],[-5.924495,107.019593],[-5.925024,107.019487],[-5.925077,107.019646],[-5.924443,107.019965],[-5.924073,107.019965],[-5.92402,107.019753],[-5.923756,107.019753]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.88,&quot;c&quot;:[[-5.923227,107.020815],[-5.923597,107.020496],[-5.923861,107.020443],[-5.923914,107.021187],[-5.924337,107.021718],[-5.92365,107.021718]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:9.33,&quot;c&quot;:[[-5.91715,107.017149],[-5.917098,107.016884],[-5.918471,107.014865],[-5.919317,107.014121],[-5.919317,107.013749],[-5.920215,107.01359],[-5.920427,107.013909],[-5.920902,107.013856],[-5.920902,107.014015],[-5.920585,107.014121],[-5.920532,107.014334],[-5.920849,107.014493],[-5.921272,107.014971],[-5.921748,107.015078],[-5.924284,107.012687],[-5.924812,107.012421],[-5.921906,107.01529],[-5.921906,107.015556],[-5.922487,107.016565],[-5.922646,107.017203],[-5.923756,107.017096],[-5.923544,107.017362],[-5.923544,107.017628],[-5.923703,107.017787],[-5.923967,107.017787],[-5.923967,107.017946],[-5.923703,107.018212],[-5.923491,107.018212],[-5.923333,107.018],[-5.923122,107.017946],[-5.923122,107.018318],[-5.923016,107.018318],[-5.922487,107.017734],[-5.922329,107.017893],[-5.921695,107.018053],[-5.921853,107.017734],[-5.9218,107.017415],[-5.922065,107.017149],[-5.922065,107.016937],[-5.921906,107.016671],[-5.921325,107.016884],[-5.921589,107.01614],[-5.921008,107.015449],[-5.920585,107.015556],[-5.920585,107.015343],[-5.920849,107.015078],[-5.920849,107.014865],[-5.920638,107.014653],[-5.920004,107.014599],[-5.919475,107.015237],[-5.918683,107.015556]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.22,&quot;c&quot;:[[-5.945051,107.018212],[-5.945051,107.017946],[-5.946266,107.01614],[-5.946478,107.015609],[-5.946795,107.01529],[-5.946953,107.015556],[-5.946795,107.015662],[-5.946425,107.016459],[-5.945262,107.018265]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.37,&quot;c&quot;:[[-5.942832,107.017309],[-5.942832,107.017096],[-5.943307,107.016246],[-5.943624,107.014971],[-5.943941,107.01444],[-5.943941,107.013856],[-5.944258,107.013909],[-5.943783,107.015928],[-5.943202,107.017149]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:3.46,&quot;c&quot;:[[-5.939978,106.990533],[-5.94019,106.990055],[-5.940771,106.989523],[-5.941088,106.988992],[-5.942145,106.989364],[-5.942409,106.989683],[-5.942303,106.990214],[-5.941775,106.990586],[-5.941141,106.990586],[-5.940824,106.990852],[-5.940348,106.990852]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:4.34,&quot;c&quot;:[[-5.938763,107.000202],[-5.938974,107.000202],[-5.939397,107.000521],[-5.939661,107.001424],[-5.939608,107.002752],[-5.939291,107.003655],[-5.939238,107.004293],[-5.939555,107.005355],[-5.939555,107.005727],[-5.939872,107.006152],[-5.940084,107.006737],[-5.940084,107.00748],[-5.939978,107.007693],[-5.939872,107.007693],[-5.939661,107.007268],[-5.939767,107.006524],[-5.939027,107.00578],[-5.938763,107.005249],[-5.939027,107.004824],[-5.93871,107.004186],[-5.939027,107.002327],[-5.939291,107.001796],[-5.93908,107.001211],[-5.93908,107.000839]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:10.06,&quot;c&quot;:[[-5.932316,107.017521],[-5.932686,107.017415],[-5.933373,107.018106],[-5.933796,107.018],[-5.933901,107.017787],[-5.93406,107.017787],[-5.934958,107.018796],[-5.935064,107.019062],[-5.934535,107.019381],[-5.934483,107.01954],[-5.934958,107.020071],[-5.935011,107.020284],[-5.935275,107.020443],[-5.935804,107.021718],[-5.935698,107.021718],[-5.935117,107.020762],[-5.934535,107.020975],[-5.934641,107.021506],[-5.93443,107.021559],[-5.933954,107.020709],[-5.93332,107.020868],[-5.933109,107.020284],[-5.932316,107.020071],[-5.932052,107.019859],[-5.931788,107.019434],[-5.931788,107.018903],[-5.931946,107.018159]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:0.26,&quot;c&quot;:[[-5.929251,107.018637],[-5.929251,107.018531],[-5.930255,107.017946],[-5.929885,107.018425]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:0.84,&quot;c&quot;:[[-5.928934,107.006099],[-5.929515,107.006205],[-5.929621,107.007215],[-5.929463,107.007215],[-5.929304,107.006896],[-5.928828,107.006949],[-5.92867,107.00679],[-5.92867,107.006524]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.03,&quot;c&quot;:[[-5.924443,107.018584],[-5.926186,107.018637],[-5.927402,107.019115],[-5.927772,107.019115],[-5.928934,107.01869],[-5.92904,107.018796],[-5.927455,107.019434],[-5.927032,107.019328],[-5.926134,107.018743],[-5.924443,107.01869]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.84,&quot;c&quot;:[[-5.923861,107.019806],[-5.92402,107.019806],[-5.924073,107.020071],[-5.924812,107.019859],[-5.924812,107.020231],[-5.924971,107.020443],[-5.924601,107.020709],[-5.924601,107.020975],[-5.925182,107.021453],[-5.925235,107.021718],[-5.924443,107.021718],[-5.923967,107.021134]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:2.6,&quot;c&quot;:[[-5.918894,107.010562],[-5.919053,107.010721],[-5.919317,107.011996],[-5.919951,107.01274],[-5.920321,107.013484],[-5.919581,107.01359],[-5.918577,107.011996],[-5.918366,107.011306],[-5.918841,107.010827]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:4.43,&quot;c&quot;:[[-5.938023,107.009659],[-5.938921,107.008862],[-5.939555,107.00849],[-5.939714,107.008649],[-5.939503,107.009021],[-5.939608,107.00934],[-5.939978,107.009605],[-5.940031,107.009818],[-5.940559,107.009605],[-5.941035,107.010084],[-5.940929,107.010296],[-5.941035,107.010668],[-5.940876,107.010668],[-5.940824,107.01088],[-5.940401,107.011199],[-5.940718,107.010562],[-5.940665,107.010402],[-5.940348,107.010243],[-5.940031,107.010349],[-5.93945,107.010296],[-5.939133,107.010774],[-5.938763,107.01088],[-5.938393,107.010615],[-5.938076,107.010084]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:0.67,&quot;c&quot;:[[-5.937495,106.997546],[-5.937547,106.99643],[-5.937864,106.996217],[-5.937812,106.995846],[-5.938129,106.995527],[-5.937864,106.997174]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:9.58,&quot;c&quot;:[[-5.934588,107.019434],[-5.935275,107.019062],[-5.935751,107.019434],[-5.936226,107.01954],[-5.93686,107.019381],[-5.937547,107.018956],[-5.937812,107.018956],[-5.938076,107.019221],[-5.938076,107.020071],[-5.93834,107.020178],[-5.938974,107.021718],[-5.935909,107.021718],[-5.935222,107.020284],[-5.935064,107.020284]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:1.06,&quot;c&quot;:[[-5.93369,107.021665],[-5.934113,107.021187],[-5.934535,107.021665],[-5.934694,107.021506],[-5.934588,107.021028],[-5.93517,107.020868],[-5.935592,107.021718]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:5.95,&quot;c&quot;:[[-5.933162,107.01088],[-5.933003,107.010562],[-5.933003,107.009977],[-5.933373,107.008277],[-5.935011,107.008277],[-5.935539,107.009924]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:0.42,&quot;c&quot;:[[-5.932263,107.020443],[-5.932475,107.020603],[-5.93295,107.021718],[-5.932792,107.021718],[-5.932792,107.021506],[-5.932527,107.021134],[-5.932052,107.02124],[-5.932369,107.020868],[-5.932316,107.020709],[-5.932158,107.020709]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:6.61,&quot;c&quot;:[[-5.931312,107.014918],[-5.931682,107.014281],[-5.932369,107.014068],[-5.933109,107.014387],[-5.933848,107.014971],[-5.934483,107.015821],[-5.934747,107.015928],[-5.934694,107.016193],[-5.933109,107.016937]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:41.28,&quot;c&quot;:[[-5.930044,107.016246],[-5.929568,107.015609],[-5.929674,107.014653],[-5.928564,107.01444],[-5.928406,107.014174],[-5.928511,107.011996],[-5.927349,107.01088],[-5.926345,107.011093],[-5.925658,107.011943],[-5.924548,107.012315],[-5.924601,107.011784],[-5.925447,107.010934],[-5.925552,107.010349],[-5.925341,107.01003],[-5.925341,107.009393],[-5.925024,107.008968],[-5.925024,107.008012],[-5.924812,107.007533],[-5.926503,107.006258],[-5.92719,107.006365],[-5.927507,107.005993],[-5.927824,107.006099],[-5.927824,107.006312],[-5.92719,107.006843],[-5.927296,107.007162],[-5.927877,107.006949],[-5.927877,107.007108],[-5.927613,107.007268],[-5.927613,107.007746],[-5.927349,107.008171],[-5.927349,107.008649],[-5.927613,107.009127],[-5.927719,107.009765],[-5.928406,107.00918],[-5.929938,107.00748],[-5.931312,107.008596],[-5.930995,107.010455],[-5.931788,107.011943],[-5.931788,107.012156],[-5.930995,107.012634],[-5.930995,107.012952],[-5.931471,107.014228],[-5.930467,107.01614]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:19.27,&quot;c&quot;:[[-5.925235,107.01274],[-5.925394,107.01274],[-5.926186,107.013484],[-5.927719,107.015343],[-5.927824,107.01614],[-5.927666,107.016193],[-5.927507,107.016831],[-5.927772,107.017681],[-5.928036,107.018],[-5.92793,107.018371],[-5.928089,107.018425],[-5.928036,107.018956],[-5.92756,107.018903],[-5.926028,107.018],[-5.925235,107.018],[-5.924971,107.017734],[-5.924548,107.01614],[-5.92365,107.014706],[-5.923544,107.014281]]}],&quot;2024&quot;:[{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.3,&quot;c&quot;:[[-5.939035,106.993736],[-5.939294,106.993267],[-5.939657,106.993371],[-5.939554,106.993736]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:1.48,&quot;c&quot;:[[-5.934682,106.997175],[-5.934993,106.996654],[-5.934993,106.996446],[-5.935304,106.996185],[-5.935252,106.995925],[-5.935926,106.995404],[-5.935926,106.995195],[-5.936548,106.994049],[-5.937014,106.993684],[-5.93717,106.993684],[-5.93717,106.994049],[-5.935045,106.996863]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:88.93,&quot;c&quot;:[[-5.93945,106.991079],[-5.940694,106.991079],[-5.941678,106.991391],[-5.942093,106.991756],[-5.941989,106.992017],[-5.941523,106.992277],[-5.940901,106.993007],[-5.94059,106.994883],[-5.940331,106.995247],[-5.940124,106.995873],[-5.939864,106.997436],[-5.939605,106.997644],[-5.939243,106.997592],[-5.939243,106.998165],[-5.938828,106.998686],[-5.938828,106.998843],[-5.939087,106.999051],[-5.939035,106.999364],[-5.937947,106.999416],[-5.937688,106.999572],[-5.93774,106.999728],[-5.937999,106.999728],[-5.938465,107.000041],[-5.938672,107.00051],[-5.938724,107.001031],[-5.93888,107.001239],[-5.938776,107.00176],[-5.938621,107.001917],[-5.938258,107.00374],[-5.938413,107.003845],[-5.938621,107.004366],[-5.938413,107.004887],[-5.938672,107.005408],[-5.939398,107.006137],[-5.939243,107.006815],[-5.93945,107.007388],[-5.939709,107.00744],[-5.940124,107.007284],[-5.941419,107.008482],[-5.944425,107.010618],[-5.945254,107.011504],[-5.946809,107.012286],[-5.948157,107.013328],[-5.949349,107.013953],[-5.95023,107.014735],[-5.951266,107.015204],[-5.951266,107.016506],[-5.951007,107.016506],[-5.950178,107.016089],[-5.948519,107.015725],[-5.946446,107.014839],[-5.946498,107.014526],[-5.945358,107.013953],[-5.945565,107.013328],[-5.944425,107.012598],[-5.944114,107.012807],[-5.943803,107.013276],[-5.942974,107.012911],[-5.943337,107.011817],[-5.94287,107.011452],[-5.942559,107.011608],[-5.942248,107.012234],[-5.942041,107.012234],[-5.940901,107.01166],[-5.941471,107.010618],[-5.940642,107.009941],[-5.940746,107.009576],[-5.940175,107.009003],[-5.939709,107.009212],[-5.939294,107.008795],[-5.939243,107.008534],[-5.93945,107.008222],[-5.939243,107.007961],[-5.938983,107.008013],[-5.93748,107.009264],[-5.93717,107.009264],[-5.937118,107.008795],[-5.937377,107.008222],[-5.937325,107.0077],[-5.937791,107.0077],[-5.938569,107.007388],[-5.938621,107.007232],[-5.938102,107.006815],[-5.937118,107.006763],[-5.936962,107.005929],[-5.93774,107.00572],[-5.937688,107.004418],[-5.937532,107.004105],[-5.937221,107.004209],[-5.936651,107.004209],[-5.936548,107.004105],[-5.936237,107.00275],[-5.934267,107.002855],[-5.934164,107.003219],[-5.933956,107.003376],[-5.933231,107.003532],[-5.932972,107.002334],[-5.932972,107.001969],[-5.933179,107.001969],[-5.933231,107.001813],[-5.932972,107.000823],[-5.933283,106.999416],[-5.933386,106.999259],[-5.933904,106.999259],[-5.936133,106.999728],[-5.936392,106.999676],[-5.936703,106.998738],[-5.937221,106.997748],[-5.93717,106.997436],[-5.937584,106.996967],[-5.937636,106.996237],[-5.937947,106.995039],[-5.938258,106.994674],[-5.939087,106.994935],[-5.939346,106.994049],[-5.939554,106.994049],[-5.939864,106.993632],[-5.939864,106.993215],[-5.939502,106.993059],[-5.939502,106.992955],[-5.939813,106.99259],[-5.939916,106.992121],[-5.939087,106.991652],[-5.93888,106.991704],[-5.938413,106.992225],[-5.938362,106.992538],[-5.937947,106.992798],[-5.937688,106.99259],[-5.937843,106.992277],[-5.938154,106.992173],[-5.938621,106.991652]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:64.73,&quot;c&quot;:[[-5.923487,107.007596],[-5.923487,107.006971],[-5.92499,107.005773],[-5.927945,107.002646],[-5.928359,107.001969],[-5.928359,107.0015],[-5.928877,107.000979],[-5.929603,106.99978],[-5.931261,106.995716],[-5.931624,106.99358],[-5.931469,106.993528],[-5.931002,106.993997],[-5.931106,106.992746],[-5.932039,106.988526],[-5.932609,106.987588],[-5.933697,106.986754],[-5.934319,106.986546],[-5.935615,106.986546],[-5.936496,106.987223],[-5.936444,106.988057],[-5.936288,106.988369],[-5.936548,106.988682],[-5.936651,106.989411],[-5.936548,106.991235],[-5.936133,106.992434],[-5.934215,106.996029],[-5.933542,106.996029],[-5.933075,106.995351],[-5.932661,106.995143],[-5.932298,106.995195],[-5.932039,106.996446],[-5.93178,106.996394],[-5.931624,106.996602],[-5.931831,106.996967],[-5.931572,106.998009],[-5.931313,106.99853],[-5.931365,106.998686],[-5.93235,106.999103],[-5.932091,107.000197],[-5.931469,107.000093],[-5.931002,107.000249],[-5.930847,107.000458],[-5.930639,107.000458],[-5.929914,107.000093],[-5.929655,107.000145],[-5.929188,107.001135],[-5.928566,107.001865],[-5.928359,107.002386],[-5.928411,107.002959],[-5.926908,107.004887],[-5.92696,107.005147],[-5.928048,107.005408],[-5.928048,107.005773],[-5.927582,107.006398],[-5.927271,107.006606],[-5.927063,107.006502],[-5.927685,107.005877],[-5.927685,107.005616],[-5.927426,107.00546],[-5.927012,107.005825],[-5.926234,107.005773],[-5.924213,107.007388]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.3,&quot;c&quot;:[[-5.923643,107.018174],[-5.923798,107.018278],[-5.923798,107.018955],[-5.923695,107.019112],[-5.923591,107.019112],[-5.923436,107.01833]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.82,&quot;c&quot;:[[-5.923487,107.019841],[-5.923695,107.019841],[-5.923747,107.020518],[-5.924161,107.021039],[-5.923487,107.021039],[-5.923125,107.020154]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.89,&quot;c&quot;:[[-5.920896,107.010462],[-5.920689,107.010097],[-5.921103,107.009889],[-5.921777,107.009159],[-5.922088,107.008482],[-5.922451,107.008326],[-5.922451,107.008534],[-5.921052,107.010462]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:4.41,&quot;c&quot;:[[-5.92157,107.017444],[-5.921725,107.017132],[-5.921674,107.016819],[-5.921985,107.016454],[-5.921777,107.016089],[-5.921207,107.016298],[-5.921259,107.015985],[-5.921518,107.01562],[-5.920896,107.014891],[-5.920482,107.014995],[-5.920482,107.014787],[-5.920741,107.014526],[-5.920533,107.013901],[-5.920741,107.013953],[-5.921259,107.014474],[-5.921622,107.014526],[-5.924006,107.012286],[-5.924628,107.011869],[-5.924628,107.012025],[-5.921777,107.014735],[-5.921777,107.014995],[-5.922399,107.016089],[-5.922451,107.016558],[-5.923021,107.017757],[-5.922866,107.017757],[-5.922399,107.017184]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:3.27,&quot;c&quot;:[[-5.917061,107.016506],[-5.917113,107.016194],[-5.91846,107.014214],[-5.91872,107.014005],[-5.91872,107.013745],[-5.919082,107.013432],[-5.919082,107.013119],[-5.919445,107.013224],[-5.919393,107.013536],[-5.920119,107.01338],[-5.920326,107.014109],[-5.919911,107.014057],[-5.919186,107.014839],[-5.918927,107.014787],[-5.917579,107.015985],[-5.917217,107.016506]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.95,&quot;c&quot;:[[-5.917476,107.011608],[-5.917631,107.011921],[-5.916854,107.013067],[-5.916854,107.011452]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.19,&quot;c&quot;:[[-5.944581,107.0176],[-5.944632,107.01734],[-5.945824,107.015568],[-5.946032,107.015047],[-5.946343,107.014735],[-5.946498,107.015047],[-5.946239,107.015308],[-5.94484,107.017653]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.36,&quot;c&quot;:[[-5.942404,107.016715],[-5.94287,107.015725],[-5.943285,107.014266],[-5.943492,107.013953],[-5.943544,107.013328],[-5.943855,107.01338],[-5.943337,107.015464],[-5.942767,107.01661]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:9.93,&quot;c&quot;:[[-5.932091,107.016923],[-5.932453,107.016819],[-5.932661,107.017184],[-5.933127,107.017496],[-5.933594,107.017392],[-5.933645,107.017184],[-5.933749,107.017184],[-5.934734,107.018278],[-5.934734,107.018486],[-5.934267,107.018747],[-5.934215,107.018955],[-5.934734,107.019685],[-5.934941,107.019789],[-5.935511,107.021039],[-5.935304,107.021039],[-5.934837,107.020154],[-5.934267,107.020362],[-5.934371,107.020883],[-5.934164,107.020935],[-5.933956,107.020466],[-5.933594,107.020102],[-5.933023,107.020258],[-5.932816,107.019685],[-5.931883,107.019372],[-5.93152,107.018799],[-5.931728,107.017496]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:0.82,&quot;c&quot;:[[-5.92867,107.005668],[-5.929292,107.005773],[-5.929396,107.006763],[-5.92924,107.006763],[-5.929085,107.00645],[-5.928618,107.006502],[-5.928463,107.006346]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.27,&quot;c&quot;:[[-5.924317,107.018069],[-5.924317,107.017965],[-5.925923,107.018017],[-5.927012,107.018486],[-5.927426,107.018538],[-5.928722,107.018122],[-5.930069,107.01734],[-5.929551,107.017913],[-5.927478,107.018799],[-5.926856,107.018747],[-5.926545,107.018434],[-5.926027,107.018174]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.91,&quot;c&quot;:[[-5.923747,107.019112],[-5.92385,107.019112],[-5.923954,107.019372],[-5.924265,107.019372],[-5.924731,107.019164],[-5.924628,107.019476],[-5.924835,107.019789],[-5.924472,107.020102],[-5.924472,107.02031],[-5.925042,107.020779],[-5.925094,107.021039],[-5.924265,107.021039],[-5.92385,107.02057]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:2.55,&quot;c&quot;:[[-5.918823,107.010097],[-5.918979,107.010254],[-5.919238,107.011504],[-5.919808,107.012129],[-5.920171,107.012755],[-5.920171,107.012963],[-5.919549,107.013067],[-5.91846,107.0114],[-5.918305,107.010775],[-5.918771,107.010306]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:0.17,&quot;c&quot;:[[-5.917631,107.011713],[-5.917579,107.011556],[-5.91789,107.011087],[-5.918098,107.011087],[-5.917787,107.011713]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:0.28,&quot;c&quot;:[[-5.94002,107.01067],[-5.940227,107.010097],[-5.94059,107.009993],[-5.940694,107.010202],[-5.940538,107.010202],[-5.940175,107.010723]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:0.64,&quot;c&quot;:[[-5.93717,106.997227],[-5.937118,106.996602],[-5.937221,106.99655],[-5.937273,106.996081],[-5.937532,106.996029],[-5.93748,106.995456],[-5.937791,106.995247],[-5.937532,106.996863]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:9.17,&quot;c&quot;:[[-5.934319,107.018799],[-5.934941,107.018434],[-5.935822,107.018955],[-5.936599,107.018747],[-5.937429,107.01833],[-5.93774,107.018643],[-5.937688,107.01932],[-5.937999,107.01958],[-5.938569,107.021039],[-5.935563,107.021039],[-5.9352,107.020102],[-5.934319,107.019007]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:5.81,&quot;c&quot;:[[-5.933075,107.007805],[-5.934734,107.007805],[-5.9352,107.009472],[-5.93292,107.01041],[-5.932764,107.010149],[-5.932764,107.009159]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:0.69,&quot;c&quot;:[[-5.932142,107.01958],[-5.932246,107.01958],[-5.932453,107.02031],[-5.932661,107.020466],[-5.932764,107.021039],[-5.932557,107.021039],[-5.932298,107.020518],[-5.93178,107.020623],[-5.93178,107.020466],[-5.932091,107.020258],[-5.931883,107.019893]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:6.46,&quot;c&quot;:[[-5.931106,107.014266],[-5.931572,107.01364],[-5.932091,107.013536],[-5.932505,107.013693],[-5.933542,107.01437],[-5.934164,107.015204],[-5.934423,107.01536],[-5.934423,107.01562],[-5.932816,107.01635],[-5.931106,107.014526]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:26.34,&quot;c&quot;:[[-5.929707,107.007023],[-5.931054,107.008117],[-5.930743,107.009941],[-5.931572,107.011504],[-5.93152,107.01166],[-5.930743,107.012077],[-5.930795,107.01265],[-5.93121,107.013693],[-5.930432,107.015308],[-5.929966,107.015673],[-5.92981,107.015673],[-5.929344,107.015047],[-5.929447,107.014057],[-5.928359,107.013901],[-5.928152,107.013536],[-5.928307,107.011452],[-5.926908,107.010202]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:18.77,&quot;c&quot;:[[-5.925094,107.012182],[-5.926286,107.013224],[-5.927478,107.014683],[-5.927582,107.015568],[-5.927323,107.016246],[-5.927582,107.017184],[-5.927737,107.017236],[-5.927737,107.017757],[-5.927893,107.017809],[-5.927789,107.018226],[-5.927374,107.01833],[-5.927012,107.018017],[-5.926131,107.017705],[-5.925871,107.017392],[-5.925042,107.017392],[-5.924783,107.017079],[-5.924472,107.015777],[-5.923384,107.013953],[-5.923384,107.013745]]}],&quot;2023&quot;:[{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.91,&quot;c&quot;:[[-5.939907,106.995977],[-5.939597,106.995508],[-5.939959,106.994935],[-5.940063,106.994466],[-5.94027,106.994414],[-5.940478,106.99457],[-5.940374,106.995299],[-5.940063,106.995977]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.3,&quot;c&quot;:[[-5.93913,106.993893],[-5.93913,106.993736],[-5.939389,106.993424],[-5.939752,106.993528],[-5.939648,106.993893]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:5.26,&quot;c&quot;:[[-5.937783,106.992746],[-5.937938,106.992434],[-5.938249,106.992329],[-5.938871,106.991704],[-5.939493,106.991287],[-5.939907,106.991183],[-5.94141,106.991444],[-5.941877,106.9916],[-5.942136,106.991913],[-5.942084,106.992173],[-5.941566,106.992486],[-5.940944,106.993215],[-5.940426,106.993319],[-5.939907,106.99285],[-5.940011,106.992277],[-5.939182,106.991808],[-5.938508,106.992381],[-5.938456,106.992694],[-5.938042,106.992955]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:1.47,&quot;c&quot;:[[-5.934777,106.997331],[-5.935088,106.996602],[-5.935347,106.996341],[-5.935347,106.996081],[-5.935969,106.995612],[-5.936642,106.994205],[-5.937109,106.99384],[-5.937264,106.99384],[-5.937264,106.994205],[-5.93488,106.997331]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:63.98,&quot;c&quot;:[[-5.938301,106.99483],[-5.93856,106.99483],[-5.939182,106.995091],[-5.939389,106.994309],[-5.939597,106.994205],[-5.939597,106.994622],[-5.939234,106.995404],[-5.938301,106.996237],[-5.937783,106.997696],[-5.937886,106.998009],[-5.937834,106.999311],[-5.937523,106.999728],[-5.937575,106.999885],[-5.938094,106.999885],[-5.93856,107.000197],[-5.938715,107.00051],[-5.938767,107.001031],[-5.938975,107.001344],[-5.938871,107.001865],[-5.938715,107.002021],[-5.938353,107.003845],[-5.938508,107.003949],[-5.938715,107.004626],[-5.938456,107.004939],[-5.938715,107.00546],[-5.939441,107.006189],[-5.939337,107.006919],[-5.939545,107.007492],[-5.9397,107.007544],[-5.940218,107.007388],[-5.940529,107.007857],[-5.940633,107.008326],[-5.941151,107.00869],[-5.94224,107.009889],[-5.944261,107.0114],[-5.944831,107.011348],[-5.944831,107.011765],[-5.945038,107.012129],[-5.945349,107.012234],[-5.946075,107.012129],[-5.94623,107.012546],[-5.947008,107.013015],[-5.947008,107.013484],[-5.947733,107.01364],[-5.949858,107.014891],[-5.950324,107.014787],[-5.951309,107.015256],[-5.951309,107.016558],[-5.95105,107.016558],[-5.950169,107.016142],[-5.948666,107.015829],[-5.946489,107.014891],[-5.946489,107.014526],[-5.945453,107.014057],[-5.94566,107.01338],[-5.944624,107.012755],[-5.944364,107.012703],[-5.943898,107.013328],[-5.943069,107.013015],[-5.943432,107.011869],[-5.942913,107.011504],[-5.942706,107.011608],[-5.942291,107.012338],[-5.941099,107.011817],[-5.941048,107.011556],[-5.941514,107.010879],[-5.941514,107.01067],[-5.940737,107.010045],[-5.94084,107.00968],[-5.94027,107.009107],[-5.939752,107.009316],[-5.939286,107.008638],[-5.939545,107.008326],[-5.939337,107.008065],[-5.938975,107.008169],[-5.937627,107.009316],[-5.937264,107.009316],[-5.937264,107.008638],[-5.937472,107.008326],[-5.93742,107.007805],[-5.93799,107.007753],[-5.938664,107.007492],[-5.938715,107.007336],[-5.938301,107.006919],[-5.937213,107.006867],[-5.937057,107.006033],[-5.937834,107.005825],[-5.937731,107.004314],[-5.936746,107.004314],[-5.936487,107.003845],[-5.936331,107.002907],[-5.934414,107.002959],[-5.934155,107.003428],[-5.933326,107.003636],[-5.933118,107.002855],[-5.933066,107.002073],[-5.933326,107.002021],[-5.933118,107.000927],[-5.933377,106.99952],[-5.933481,106.999416],[-5.934051,106.999416],[-5.936435,106.999833],[-5.937316,106.997905],[-5.937316,106.997592],[-5.937731,106.997019],[-5.93799,106.995404]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.29,&quot;c&quot;:[[-5.923738,107.018226],[-5.923945,107.01833],[-5.923945,107.018955],[-5.923841,107.019112],[-5.923738,107.019112],[-5.923582,107.018538]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:48.8,&quot;c&quot;:[[-5.923582,107.0077],[-5.923738,107.006919],[-5.925189,107.005825],[-5.92835,107.002386],[-5.928454,107.002177],[-5.928454,107.001656],[-5.929076,107.001031],[-5.929646,107.000093],[-5.931304,106.996185],[-5.93203,106.992381],[-5.932548,106.991756],[-5.932496,106.9916],[-5.932289,106.9916],[-5.932289,106.991444],[-5.933896,106.989047],[-5.934932,106.988057],[-5.935088,106.987588],[-5.935191,106.987588],[-5.935606,106.988421],[-5.935813,106.98863],[-5.936331,106.988786],[-5.936642,106.989203],[-5.936072,106.99285],[-5.93431,106.996185],[-5.933688,106.996185],[-5.933377,106.995664],[-5.932963,106.995351],[-5.932393,106.995351],[-5.932185,106.996498],[-5.931874,106.99655],[-5.931719,106.99681],[-5.931771,106.996967],[-5.931926,106.996967],[-5.931926,106.997227],[-5.931563,106.998582],[-5.931356,106.998634],[-5.931408,106.99879],[-5.932496,106.999207],[-5.932185,107.000406],[-5.931874,107.000249],[-5.931512,107.000249],[-5.931149,107.000354],[-5.930838,107.000614],[-5.930112,107.000249],[-5.929801,107.000249],[-5.929387,107.000927],[-5.929335,107.001239],[-5.928765,107.001813],[-5.928506,107.002438],[-5.928558,107.003063],[-5.927003,107.005043],[-5.92721,107.005304],[-5.928195,107.005512],[-5.928195,107.005877],[-5.927573,107.006606],[-5.927262,107.006763],[-5.92721,107.006502],[-5.927832,107.005981],[-5.927832,107.005773],[-5.927677,107.005616],[-5.927417,107.005616],[-5.927106,107.005929],[-5.926381,107.005877],[-5.92436,107.007492]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.75,&quot;c&quot;:[[-5.923634,107.019893],[-5.923841,107.019945],[-5.923893,107.02057],[-5.924256,107.021039],[-5.923582,107.021039],[-5.923271,107.020414],[-5.923271,107.020206]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.87,&quot;c&quot;:[[-5.921043,107.010566],[-5.920836,107.010202],[-5.921302,107.009941],[-5.921924,107.009264],[-5.922235,107.008586],[-5.922598,107.00843],[-5.922546,107.00869],[-5.921198,107.010566]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:7.71,&quot;c&quot;:[[-5.91726,107.01661],[-5.917208,107.01635],[-5.918555,107.01437],[-5.918866,107.014109],[-5.918866,107.013797],[-5.919229,107.013536],[-5.919229,107.013172],[-5.91954,107.013328],[-5.919592,107.013588],[-5.920317,107.013484],[-5.920525,107.014057],[-5.920836,107.014005],[-5.921354,107.014526],[-5.921768,107.014578],[-5.924463,107.012077],[-5.924774,107.011973],[-5.924774,107.012077],[-5.921924,107.014839],[-5.921976,107.015152],[-5.922649,107.01635],[-5.922598,107.01661],[-5.923168,107.017809],[-5.923012,107.017809],[-5.922546,107.017236],[-5.921717,107.017496],[-5.921872,107.017184],[-5.92182,107.016871],[-5.922131,107.016506],[-5.921924,107.016142],[-5.921354,107.016402],[-5.921406,107.016089],[-5.921665,107.015673],[-5.921509,107.015516],[-5.92125,107.015516],[-5.921354,107.015256],[-5.921043,107.014943],[-5.920628,107.015099],[-5.920628,107.014839],[-5.920887,107.014578],[-5.92068,107.014109],[-5.920525,107.014214],[-5.920058,107.014109],[-5.919488,107.014787],[-5.919022,107.014891],[-5.918192,107.015568],[-5.917363,107.01661]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:1.34,&quot;c&quot;:[[-5.917208,107.011504],[-5.917571,107.01166],[-5.917778,107.011869],[-5.917778,107.012077],[-5.917052,107.013224],[-5.916793,107.013276],[-5.916793,107.011973],[-5.917052,107.011556]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.18,&quot;c&quot;:[[-5.944624,107.017653],[-5.944624,107.017496],[-5.945867,107.015673],[-5.94623,107.014891],[-5.946386,107.014839],[-5.946541,107.014943],[-5.946178,107.015725],[-5.944883,107.017705]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.33,&quot;c&quot;:[[-5.942447,107.016767],[-5.943017,107.01562],[-5.943328,107.014422],[-5.943587,107.014005],[-5.943639,107.01338],[-5.943898,107.013432],[-5.943898,107.013797],[-5.943691,107.014162],[-5.943432,107.015464],[-5.942862,107.016663]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:9.78,&quot;c&quot;:[[-5.932341,107.016871],[-5.932548,107.016871],[-5.932704,107.017132],[-5.933222,107.017548],[-5.933585,107.017496],[-5.93374,107.017392],[-5.93374,107.017236],[-5.933844,107.017236],[-5.934829,107.01833],[-5.934829,107.018486],[-5.93431,107.018851],[-5.93431,107.019059],[-5.934725,107.019476],[-5.934829,107.019789],[-5.935036,107.019841],[-5.935554,107.021039],[-5.935399,107.021039],[-5.934932,107.020206],[-5.934362,107.020414],[-5.934466,107.020935],[-5.934258,107.020935],[-5.93374,107.020154],[-5.933118,107.02031],[-5.933066,107.019945],[-5.932911,107.019737],[-5.93203,107.019476],[-5.931615,107.018643],[-5.931823,107.0176]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:0.21,&quot;c&quot;:[[-5.929231,107.018069],[-5.929335,107.017861],[-5.930061,107.017496],[-5.929801,107.017861]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:0.82,&quot;c&quot;:[[-5.928817,107.005773],[-5.929387,107.005877],[-5.929542,107.006867],[-5.929387,107.006867],[-5.929231,107.006554],[-5.928765,107.006606],[-5.928558,107.00645]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:0.97,&quot;c&quot;:[[-5.924463,107.018017],[-5.92607,107.018069],[-5.927469,107.01859],[-5.928869,107.018174],[-5.928869,107.018278],[-5.927625,107.018851],[-5.927158,107.018851],[-5.926174,107.018226],[-5.924567,107.018174]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.89,&quot;c&quot;:[[-5.923893,107.019164],[-5.923997,107.019164],[-5.924101,107.019424],[-5.924412,107.019424],[-5.924878,107.019216],[-5.924774,107.019633],[-5.92493,107.019737],[-5.92493,107.019893],[-5.924619,107.020154],[-5.924619,107.020362],[-5.925189,107.020831],[-5.925241,107.021039],[-5.924308,107.021039],[-5.923945,107.02057]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:2.55,&quot;c&quot;:[[-5.91897,107.010202],[-5.919125,107.010306],[-5.919384,107.011556],[-5.920058,107.012338],[-5.920369,107.012911],[-5.920317,107.013067],[-5.919747,107.013172],[-5.918711,107.01166],[-5.918452,107.010879],[-5.91897,107.010358]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:0.16,&quot;c&quot;:[[-5.91783,107.011817],[-5.917778,107.01166],[-5.918089,107.011139],[-5.918192,107.011139],[-5.918244,107.011348],[-5.917933,107.011817]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:0.28,&quot;c&quot;:[[-5.940011,107.010775],[-5.940011,107.010618],[-5.940167,107.010566],[-5.940426,107.010097],[-5.940633,107.010045],[-5.940789,107.010202],[-5.940322,107.010723]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:0.66,&quot;c&quot;:[[-5.937264,106.997384],[-5.937264,106.996602],[-5.937368,106.99655],[-5.93742,106.996185],[-5.937575,106.996081],[-5.937627,106.99556],[-5.937886,106.995351],[-5.937627,106.997019]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:9.04,&quot;c&quot;:[[-5.934362,107.018851],[-5.935036,107.018486],[-5.93571,107.018955],[-5.936124,107.018955],[-5.936694,107.018799],[-5.937368,107.018382],[-5.937627,107.018434],[-5.937834,107.018643],[-5.937783,107.019372],[-5.937886,107.019528],[-5.938042,107.019528],[-5.938664,107.021039],[-5.935658,107.021039],[-5.935088,107.019789],[-5.93488,107.019737]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:5.77,&quot;c&quot;:[[-5.933222,107.007909],[-5.934829,107.007909],[-5.935347,107.009524],[-5.933015,107.010514],[-5.932859,107.010202],[-5.932859,107.00942]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:0.63,&quot;c&quot;:[[-5.932185,107.019685],[-5.932289,107.019685],[-5.932496,107.020258],[-5.932807,107.020623],[-5.932859,107.021039],[-5.932652,107.021039],[-5.9326,107.020779],[-5.932393,107.02057],[-5.931874,107.020623],[-5.932237,107.020258],[-5.932185,107.020102],[-5.931978,107.020102]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:6.39,&quot;c&quot;:[[-5.931201,107.014422],[-5.931615,107.013745],[-5.932185,107.013588],[-5.933015,107.013953],[-5.933688,107.014474],[-5.934207,107.015204],[-5.934518,107.015412],[-5.934518,107.015673],[-5.932911,107.016402],[-5.931304,107.014683]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:26.19,&quot;c&quot;:[[-5.929801,107.007127],[-5.929957,107.007127],[-5.931201,107.008222],[-5.93089,107.010097],[-5.931667,107.011556],[-5.931667,107.011713],[-5.93089,107.012129],[-5.93089,107.012703],[-5.931356,107.013745],[-5.931201,107.013849],[-5.930423,107.015568],[-5.929957,107.015725],[-5.92949,107.015152],[-5.929542,107.014162],[-5.929439,107.014057],[-5.928402,107.013901],[-5.928298,107.013015],[-5.928454,107.011556],[-5.927106,107.010306],[-5.927106,107.010097]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:18.57,&quot;c&quot;:[[-5.925189,107.012286],[-5.925344,107.012286],[-5.927469,107.014526],[-5.927728,107.015516],[-5.927469,107.016089],[-5.927469,107.016402],[-5.927728,107.017236],[-5.927884,107.017288],[-5.927936,107.018278],[-5.927521,107.018382],[-5.926847,107.017913],[-5.926225,107.017757],[-5.926018,107.017444],[-5.925189,107.017444],[-5.92493,107.017184],[-5.924619,107.015829],[-5.92353,107.013849]]}],&quot;2022&quot;:[{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.87,&quot;c&quot;:[[-5.94028,106.996201],[-5.939892,106.995704],[-5.940224,106.995207],[-5.94039,106.994599],[-5.940501,106.994488],[-5.940778,106.994709],[-5.940778,106.994986],[-5.940612,106.995649]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.29,&quot;c&quot;:[[-5.939395,106.993935],[-5.939727,106.993493],[-5.940059,106.993659],[-5.940003,106.993935],[-5.939837,106.994046],[-5.939561,106.994101]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:5.04,&quot;c&quot;:[[-5.938011,106.992775],[-5.938233,106.992498],[-5.938509,106.992443],[-5.939007,106.991891],[-5.93945,106.99167],[-5.939838,106.991338],[-5.940391,106.991228],[-5.941387,106.991394],[-5.942217,106.99167],[-5.942549,106.992057],[-5.942438,106.992278],[-5.941996,106.992499],[-5.941276,106.993328],[-5.940889,106.993438],[-5.940612,106.993328],[-5.940169,106.992886],[-5.940335,106.992388],[-5.940169,106.992222],[-5.93945,106.991891],[-5.939339,106.991891],[-5.938786,106.992498],[-5.938731,106.99272],[-5.938233,106.993106]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:1.44,&quot;c&quot;:[[-5.934524,106.998079],[-5.934524,106.997914],[-5.934856,106.997637],[-5.935188,106.99714],[-5.935299,106.996753],[-5.93624,106.995703],[-5.93624,106.995482],[-5.936683,106.994653],[-5.937126,106.994101],[-5.937458,106.993935],[-5.937513,106.994322],[-5.934856,106.997803]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:61.34,&quot;c&quot;:[[-5.93862,106.99493],[-5.93945,106.995206],[-5.939671,106.994433],[-5.939948,106.994654],[-5.938564,106.996422],[-5.938011,106.997969],[-5.938121,106.999351],[-5.937678,107.000014],[-5.938785,107.000346],[-5.939283,107.001617],[-5.938618,107.004104],[-5.939006,107.004822],[-5.938729,107.005209],[-5.93978,107.006591],[-5.939835,107.007806],[-5.940665,107.007862],[-5.941053,107.008801],[-5.944704,107.011841],[-5.945202,107.011731],[-5.945534,107.012615],[-5.946475,107.012505],[-5.947471,107.013444],[-5.947526,107.013997],[-5.951842,107.015766],[-5.951787,107.017147],[-5.947083,107.015434],[-5.946862,107.014936],[-5.945866,107.014494],[-5.946143,107.013941],[-5.944981,107.013167],[-5.944261,107.013831],[-5.943542,107.013499],[-5.943874,107.012394],[-5.94321,107.011896],[-5.942601,107.01278],[-5.941384,107.012228],[-5.941938,107.011178],[-5.940554,107.009464],[-5.940112,107.009741],[-5.939669,107.009243],[-5.939891,107.008746],[-5.939559,107.008359],[-5.937566,107.00974],[-5.937677,107.008248],[-5.939005,107.007696],[-5.937456,107.007198],[-5.93729,107.00648],[-5.93812,107.006093],[-5.93801,107.004656],[-5.936958,107.004601],[-5.936516,107.003164],[-5.934634,107.003219],[-5.934247,107.003771],[-5.933472,107.003882],[-5.933251,107.001174],[-5.933583,106.999737],[-5.936627,107.000069]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:46.63,&quot;c&quot;:[[-5.923566,107.00808],[-5.923566,107.007362],[-5.925005,107.006257],[-5.928437,107.002555],[-5.928492,107.001892],[-5.929599,107.00051],[-5.93137,106.996421],[-5.932146,106.992498],[-5.932699,106.991835],[-5.932367,106.991613],[-5.933972,106.989182],[-5.935411,106.98758],[-5.935854,106.988519],[-5.93685,106.989238],[-5.936296,106.99283],[-5.934469,106.996311],[-5.93386,106.996366],[-5.933086,106.995482],[-5.932477,106.995592],[-5.932311,106.996698],[-5.931813,106.997029],[-5.932034,106.997416],[-5.931757,106.998521],[-5.93137,106.998908],[-5.932587,106.999461],[-5.93231,107.000566],[-5.931702,107.000455],[-5.930982,107.000897],[-5.929986,107.0004],[-5.928492,107.002776],[-5.928603,107.003329],[-5.926997,107.005318],[-5.927163,107.005594],[-5.928215,107.005871],[-5.927495,107.007031],[-5.927219,107.006865],[-5.927883,107.006257],[-5.927661,107.005926],[-5.927108,107.006257],[-5.926444,107.006147],[-5.924286,107.007859]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.27,&quot;c&quot;:[[-5.923786,107.018746],[-5.923897,107.019409],[-5.923731,107.019741],[-5.923454,107.018967]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:1.28,&quot;c&quot;:[[-5.923122,107.020846],[-5.923454,107.020514],[-5.923675,107.020459],[-5.923786,107.020625],[-5.923786,107.021178],[-5.924505,107.021951],[-5.924671,107.021951],[-5.924948,107.022117],[-5.924505,107.022338],[-5.923896,107.022062],[-5.923454,107.021564]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.87,&quot;c&quot;:[[-5.920965,107.011009],[-5.920578,107.010622],[-5.92102,107.010456],[-5.921851,107.009572],[-5.922127,107.008964],[-5.922349,107.008799],[-5.922515,107.008799],[-5.922515,107.008964],[-5.921961,107.009793]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:7.37,&quot;c&quot;:[[-5.91698,107.017087],[-5.917035,107.016756],[-5.918696,107.014545],[-5.91864,107.014324],[-5.919139,107.013717],[-5.919415,107.013827],[-5.919194,107.014048],[-5.919304,107.014159],[-5.920079,107.013882],[-5.920411,107.014546],[-5.920632,107.014435],[-5.921186,107.014988],[-5.921628,107.015098],[-5.924506,107.012446],[-5.924728,107.012446],[-5.921739,107.015375],[-5.922514,107.016812],[-5.922458,107.017088],[-5.923067,107.018193],[-5.923011,107.018359],[-5.922347,107.017696],[-5.922181,107.017917],[-5.921573,107.018027],[-5.921794,107.017641],[-5.921628,107.017475],[-5.922016,107.017088],[-5.921794,107.016701],[-5.921186,107.016977],[-5.921518,107.016204],[-5.921296,107.015927],[-5.921075,107.015983],[-5.921241,107.015762],[-5.920798,107.015375],[-5.920577,107.015596],[-5.920466,107.01554],[-5.920743,107.015043],[-5.920466,107.014546],[-5.920356,107.014656],[-5.919968,107.014546],[-5.919083,107.01543],[-5.918917,107.015319],[-5.918585,107.01554],[-5.917091,107.017143]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:1.22,&quot;c&quot;:[[-5.916981,107.011948],[-5.917091,107.012058],[-5.917368,107.012114],[-5.917589,107.012335],[-5.917589,107.012445],[-5.916648,107.013716],[-5.916538,107.013716],[-5.916538,107.0125],[-5.916815,107.012003]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.15,&quot;c&quot;:[[-5.945036,107.018141],[-5.945091,107.017975],[-5.946309,107.016207],[-5.946641,107.015489],[-5.946862,107.015323],[-5.947083,107.015544],[-5.946862,107.01571],[-5.946585,107.016318],[-5.945423,107.018141],[-5.945257,107.018307]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.31,&quot;c&quot;:[[-5.942878,107.017312],[-5.942822,107.017201],[-5.94332,107.016317],[-5.943708,107.014936],[-5.943985,107.014438],[-5.94404,107.013775],[-5.944317,107.013941],[-5.944317,107.014217],[-5.944095,107.014659],[-5.944095,107.014991],[-5.943874,107.01582],[-5.94321,107.017201]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:9.48,&quot;c&quot;:[[-5.93253,107.017366],[-5.93264,107.017366],[-5.932861,107.017697],[-5.933304,107.018084],[-5.933747,107.018029],[-5.934024,107.017753],[-5.935075,107.018969],[-5.934909,107.01919],[-5.934521,107.019355],[-5.934411,107.019521],[-5.934964,107.020129],[-5.934964,107.020295],[-5.935241,107.020461],[-5.936015,107.022174],[-5.93596,107.022229],[-5.935849,107.022174],[-5.935572,107.021456],[-5.93513,107.020792],[-5.934909,107.020792],[-5.934521,107.021013],[-5.934632,107.021511],[-5.934466,107.021621],[-5.934189,107.021069],[-5.933802,107.020682],[-5.933525,107.020903],[-5.933304,107.020958],[-5.933248,107.020626],[-5.933027,107.020295],[-5.932308,107.020129],[-5.932086,107.019963],[-5.931755,107.019466],[-5.931755,107.018913],[-5.931921,107.018471],[-5.931921,107.018139],[-5.932142,107.017753]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:0.8,&quot;c&quot;:[[-5.928658,107.005981],[-5.928768,107.006092],[-5.928824,107.006036],[-5.929488,107.006258],[-5.929598,107.00681],[-5.929543,107.007197],[-5.929211,107.006865],[-5.928879,107.006976],[-5.928602,107.006755],[-5.928602,107.006534],[-5.928879,107.006202],[-5.928713,107.006036],[-5.928657,107.006092]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.28,&quot;c&quot;:[[-5.924339,107.018636],[-5.926166,107.018636],[-5.927328,107.019133],[-5.927715,107.019133],[-5.928988,107.018692],[-5.930261,107.017863],[-5.930371,107.017918],[-5.929707,107.018526],[-5.9286,107.018913],[-5.927494,107.019465],[-5.926996,107.019354],[-5.926608,107.019023],[-5.926055,107.018746],[-5.924505,107.018746]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:5.2,&quot;c&quot;:[[-5.923841,107.019686],[-5.924063,107.020017],[-5.92445,107.019962],[-5.924893,107.019686],[-5.925003,107.019741],[-5.924671,107.020017],[-5.924837,107.020294],[-5.925059,107.020294],[-5.924561,107.020736],[-5.924561,107.020957],[-5.925114,107.021399],[-5.925224,107.022117],[-5.925335,107.022228],[-5.925778,107.022394],[-5.926608,107.022394],[-5.926829,107.022504],[-5.928489,107.023886],[-5.92705,107.023886],[-5.926774,107.023554],[-5.926442,107.023554],[-5.926442,107.023389],[-5.92622,107.023112],[-5.925612,107.023057],[-5.925501,107.023167],[-5.925114,107.022559],[-5.924671,107.022449],[-5.924671,107.022338],[-5.924948,107.022283],[-5.925114,107.022117],[-5.925003,107.022007],[-5.92445,107.021841],[-5.923896,107.021178],[-5.923786,107.020238],[-5.923675,107.020128]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:2.47,&quot;c&quot;:[[-5.918807,107.010567],[-5.918918,107.010677],[-5.919194,107.012003],[-5.919913,107.012832],[-5.920245,107.01344],[-5.919581,107.013661],[-5.919083,107.013053],[-5.918419,107.011948],[-5.918253,107.011285],[-5.918696,107.010843]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:0.19,&quot;c&quot;:[[-5.917645,107.012335],[-5.917479,107.012114],[-5.917977,107.011561],[-5.918087,107.011672]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:7.72,&quot;c&quot;:[[-5.944537,107.022673],[-5.945146,107.021567],[-5.94675,107.022452],[-5.946916,107.022341],[-5.947359,107.021678],[-5.947525,107.021678],[-5.948355,107.022065],[-5.948521,107.022231],[-5.9483,107.023392],[-5.94841,107.023613],[-5.949738,107.023613],[-5.949794,107.023889],[-5.946197,107.023889],[-5.944758,107.023004]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:0.21,&quot;c&quot;:[[-5.940554,107.011067],[-5.940444,107.010956],[-5.940942,107.010404],[-5.940886,107.010293],[-5.941052,107.010128],[-5.941108,107.010183],[-5.940942,107.010404],[-5.941163,107.010625],[-5.940997,107.010625],[-5.940831,107.010901]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:17.28,&quot;c&quot;:[[-5.934521,107.019466],[-5.934909,107.019245],[-5.93513,107.018969],[-5.936015,107.019577],[-5.936956,107.019356],[-5.93762,107.018914],[-5.937897,107.018969],[-5.938118,107.019245],[-5.938063,107.019964],[-5.938339,107.02024],[-5.93928,107.02223],[-5.93928,107.022561],[-5.939612,107.02328],[-5.939944,107.023611],[-5.939999,107.023888],[-5.936292,107.023887],[-5.936236,107.023058],[-5.936015,107.022616],[-5.936015,107.02245],[-5.935794,107.022285],[-5.93596,107.022285],[-5.93607,107.022174],[-5.936015,107.021953],[-5.935849,107.021732],[-5.935407,107.020627],[-5.935019,107.02024],[-5.934964,107.020019],[-5.934521,107.019577]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:5.67,&quot;c&quot;:[[-5.93325,107.010955],[-5.932973,107.010513],[-5.932973,107.010016],[-5.933305,107.008358],[-5.933416,107.008248],[-5.935021,107.008248],[-5.935519,107.009685],[-5.935519,107.009906],[-5.935353,107.010071],[-5.93336,107.010845]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:6.24,&quot;c&quot;:[[-5.931257,107.014934],[-5.9317,107.014216],[-5.932087,107.01405],[-5.932309,107.01405],[-5.93253,107.014216],[-5.932751,107.014216],[-5.933194,107.014437],[-5.933692,107.014824],[-5.93419,107.015321],[-5.934743,107.01615],[-5.933083,107.016979],[-5.931368,107.015155]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:7.44,&quot;c&quot;:[[-5.929208,107.023886],[-5.930426,107.022892],[-5.931533,107.022173],[-5.93264,107.021842],[-5.932806,107.021676],[-5.932474,107.021124],[-5.932252,107.021234],[-5.932031,107.021179],[-5.932363,107.020847],[-5.932086,107.020626],[-5.932086,107.020516],[-5.932252,107.02035],[-5.932086,107.020129],[-5.932252,107.020129],[-5.932363,107.020239],[-5.932308,107.02035],[-5.93264,107.020626],[-5.93264,107.020847],[-5.932972,107.0214],[-5.933082,107.021897],[-5.933635,107.022892],[-5.93358,107.022947],[-5.933857,107.023334],[-5.933857,107.023611],[-5.933691,107.023776],[-5.933414,107.023776],[-5.933303,107.023887]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:25.43,&quot;c&quot;:[[-5.92993,107.007418],[-5.931313,107.008634],[-5.930981,107.010458],[-5.931811,107.012005],[-5.9317,107.012226],[-5.930981,107.012668],[-5.930981,107.01311],[-5.931423,107.013995],[-5.931423,107.014271],[-5.930648,107.015873],[-5.930206,107.01626],[-5.929984,107.01626],[-5.929542,107.015707],[-5.929597,107.014713],[-5.929431,107.014547],[-5.928601,107.014492],[-5.928435,107.014381],[-5.928324,107.01416],[-5.928435,107.012005],[-5.926997,107.010623]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:17.95,&quot;c&quot;:[[-5.925226,107.012723],[-5.926498,107.013939],[-5.92755,107.015155],[-5.927715,107.016039],[-5.927439,107.016812],[-5.927715,107.017476],[-5.927715,107.017697],[-5.927826,107.017807],[-5.927992,107.018526],[-5.927992,107.018912],[-5.927604,107.019078],[-5.927383,107.018747],[-5.926774,107.018525],[-5.926498,107.018304],[-5.926332,107.018304],[-5.925889,107.017973],[-5.925225,107.018028],[-5.924948,107.017862],[-5.924727,107.017144],[-5.924727,107.016867],[-5.924506,107.01648],[-5.924506,107.016315],[-5.923399,107.014436],[-5.923399,107.014325]]}],&quot;2021&quot;:[{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.91,&quot;c&quot;:[[-5.940276,106.996212],[-5.939902,106.995785],[-5.939902,106.995679],[-5.940223,106.995199],[-5.940383,106.994613],[-5.94049,106.994506],[-5.94081,106.994826],[-5.940649,106.995626]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.31,&quot;c&quot;:[[-5.939369,106.993973],[-5.939689,106.993547],[-5.939849,106.993547],[-5.940063,106.993707],[-5.939956,106.994026],[-5.939636,106.994133]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:5.42,&quot;c&quot;:[[-5.937981,106.992747],[-5.938996,106.991841],[-5.939636,106.991414],[-5.940223,106.991255],[-5.940917,106.991255],[-5.942198,106.991681],[-5.942518,106.992001],[-5.942518,106.992161],[-5.941984,106.992534],[-5.94129,106.993334],[-5.940757,106.99344],[-5.940223,106.99296],[-5.94033,106.992427],[-5.94001,106.992161],[-5.939423,106.991894],[-5.938782,106.99248],[-5.938728,106.992747],[-5.938248,106.99312]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:1.51,&quot;c&quot;:[[-5.934564,106.998076],[-5.934511,106.99797],[-5.934885,106.997597],[-5.935258,106.99701],[-5.935258,106.996797],[-5.936166,106.995785],[-5.936753,106.994559],[-5.937127,106.994132],[-5.937447,106.993919],[-5.937501,106.994346],[-5.934938,106.997703]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:62.97,&quot;c&quot;:[[-5.938621,106.994932],[-5.939422,106.995252],[-5.939796,106.994346],[-5.939902,106.994773],[-5.938568,106.996425],[-5.93798,106.998024],[-5.938087,106.99957],[-5.937713,106.999996],[-5.938834,107.000423],[-5.939314,107.001649],[-5.93862,107.004154],[-5.939046,107.0049],[-5.938726,107.00522],[-5.939793,107.006659],[-5.939793,107.007885],[-5.94054,107.007779],[-5.940967,107.008685],[-5.944703,107.011831],[-5.945183,107.011724],[-5.945557,107.01263],[-5.946464,107.012524],[-5.947425,107.013377],[-5.947531,107.013963],[-5.951588,107.015616],[-5.951587,107.017056],[-5.947318,107.015562],[-5.945823,107.014496],[-5.946037,107.013803],[-5.944809,107.01311],[-5.944276,107.013856],[-5.943475,107.013483],[-5.943849,107.012363],[-5.943262,107.011937],[-5.942621,107.01279],[-5.94134,107.012203],[-5.941928,107.01119],[-5.94054,107.009484],[-5.940113,107.009751],[-5.939579,107.009164],[-5.939846,107.008685],[-5.939526,107.008365],[-5.937551,107.00975],[-5.937658,107.008258],[-5.938993,107.007672],[-5.937445,107.007192],[-5.937338,107.006392],[-5.938139,107.006126],[-5.937872,107.004527],[-5.936858,107.004473],[-5.936485,107.003194],[-5.934617,107.003247],[-5.934243,107.00378],[-5.933442,107.003886],[-5.933229,107.001328],[-5.933603,106.999675],[-5.936645,107.000102]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.29,&quot;c&quot;:[[-5.933012,107.021156],[-5.933813,107.021103],[-5.933919,107.021263],[-5.933332,107.021583]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.8,&quot;c&quot;:[[-5.930613,107.003513],[-5.930613,107.003246],[-5.930881,107.00234],[-5.931041,107.00234],[-5.931094,107.002553],[-5.931254,107.002713],[-5.931468,107.002713],[-5.931788,107.00298],[-5.931628,107.003246],[-5.931147,107.00298],[-5.931041,107.003086],[-5.930987,107.003513],[-5.93088,107.003619]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:48.18,&quot;c&quot;:[[-5.923567,107.008095],[-5.923567,107.007402],[-5.925115,107.006177],[-5.928372,107.002659],[-5.928479,107.001913],[-5.929707,107.000314],[-5.931362,106.996477],[-5.93211,106.992586],[-5.932697,106.99184],[-5.932377,106.991573],[-5.934032,106.989121],[-5.93542,106.987629],[-5.935847,106.988482],[-5.936861,106.989282],[-5.936327,106.992746],[-5.934458,106.996317],[-5.933871,106.996371],[-5.933017,106.995464],[-5.932483,106.995571],[-5.932269,106.996743],[-5.931789,106.997063],[-5.932056,106.99733],[-5.931682,106.998769],[-5.931362,106.998929],[-5.932589,106.999462],[-5.932322,107.000581],[-5.931361,107.000208],[-5.930988,107.000901],[-5.929974,107.000421],[-5.928639,107.002446],[-5.928585,107.003352],[-5.926984,107.005378],[-5.928211,107.005911],[-5.927624,107.006923],[-5.927303,107.007137],[-5.927197,107.00687],[-5.927837,107.006284],[-5.927677,107.005964],[-5.92709,107.006284],[-5.926396,107.006177],[-5.924475,107.007722]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.28,&quot;c&quot;:[[-5.923779,107.018756],[-5.923885,107.019449],[-5.923672,107.019662],[-5.923458,107.018969]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.9,&quot;c&quot;:[[-5.923405,107.020568],[-5.923671,107.020462],[-5.923725,107.020515],[-5.923778,107.021155],[-5.924365,107.021848],[-5.923671,107.021848],[-5.923458,107.021581],[-5.923138,107.020941],[-5.923138,107.020835]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:0.9,&quot;c&quot;:[[-5.920951,107.011027],[-5.920578,107.010653],[-5.921111,107.010387],[-5.921752,107.009694],[-5.922072,107.009055],[-5.922339,107.008788],[-5.922499,107.008841],[-5.922499,107.009001],[-5.921752,107.010067]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:7.87,&quot;c&quot;:[[-5.917,107.017156],[-5.916947,107.016889],[-5.918335,107.014864],[-5.918655,107.014597],[-5.918602,107.014331],[-5.919029,107.014011],[-5.919083,107.013638],[-5.919403,107.013851],[-5.919243,107.014011],[-5.919349,107.014118],[-5.920043,107.013905],[-5.920417,107.014651],[-5.920577,107.014385],[-5.921217,107.015024],[-5.921591,107.015131],[-5.9241,107.012786],[-5.92474,107.012413],[-5.921751,107.015344],[-5.922551,107.016944],[-5.922444,107.017103],[-5.923085,107.018276],[-5.922978,107.018383],[-5.922338,107.01769],[-5.922177,107.017903],[-5.921537,107.018009],[-5.92175,107.017743],[-5.92159,107.017423],[-5.921857,107.01721],[-5.921644,107.016997],[-5.921164,107.016997],[-5.92127,107.01657],[-5.921537,107.01625],[-5.92127,107.015931],[-5.921057,107.015984],[-5.921217,107.015771],[-5.920897,107.015451],[-5.920417,107.015557],[-5.920737,107.015024],[-5.92047,107.014598],[-5.920257,107.014704],[-5.919936,107.014544],[-5.919082,107.01545],[-5.918869,107.015344],[-5.918068,107.015983]]},{&quot;k&quot;:&quot;lebat&quot;,&quot;a&quot;:1.31,&quot;c&quot;:[[-5.916894,107.011932],[-5.917215,107.012145],[-5.917375,107.012145],[-5.917588,107.012412],[-5.916681,107.013798],[-5.91652,107.013691],[-5.916521,107.012518],[-5.916788,107.011985]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.21,&quot;c&quot;:[[-5.945182,107.01828],[-5.945022,107.01812],[-5.945716,107.017161],[-5.94641,107.016042],[-5.946624,107.015509],[-5.946837,107.015296],[-5.947104,107.015509],[-5.946837,107.015775],[-5.946517,107.016468],[-5.945396,107.018174]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.38,&quot;c&quot;:[[-5.942887,107.017374],[-5.94278,107.017214],[-5.942941,107.017054],[-5.943368,107.016201],[-5.943688,107.014975],[-5.943955,107.014549],[-5.944062,107.013803],[-5.944329,107.013963],[-5.944329,107.014176],[-5.944115,107.014602],[-5.944115,107.014975],[-5.943955,107.015348],[-5.943848,107.015935],[-5.943207,107.017214]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:9.77,&quot;c&quot;:[[-5.932372,107.017478],[-5.932639,107.017372],[-5.932853,107.017692],[-5.933386,107.018118],[-5.93376,107.018012],[-5.933973,107.017745],[-5.934987,107.018865],[-5.935041,107.019025],[-5.9344,107.019504],[-5.93488,107.020037],[-5.934987,107.020304],[-5.935254,107.020517],[-5.935841,107.02185],[-5.935681,107.02185],[-5.935681,107.02169],[-5.935094,107.020784],[-5.934773,107.020837],[-5.934507,107.02105],[-5.934667,107.021477],[-5.934453,107.021636],[-5.93424,107.021157],[-5.933866,107.02073],[-5.933706,107.02073],[-5.933546,107.02089],[-5.933332,107.020943],[-5.933012,107.020304],[-5.932212,107.02009],[-5.931731,107.019397],[-5.931945,107.018065]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:0.84,&quot;c&quot;:[[-5.928745,107.006018],[-5.929492,107.006284],[-5.929599,107.006924],[-5.929545,107.007244],[-5.929385,107.00719],[-5.929385,107.00703],[-5.929225,107.00687],[-5.928798,107.006977],[-5.928585,107.006764],[-5.928638,107.006444],[-5.928852,107.006231],[-5.928691,107.006071]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.31,&quot;c&quot;:[[-5.925806,107.021795],[-5.925913,107.021155],[-5.926287,107.020729],[-5.926821,107.020622],[-5.926874,107.020782],[-5.9265,107.020835],[-5.926127,107.021102],[-5.92602,107.021475],[-5.92618,107.021582],[-5.927354,107.020676],[-5.927088,107.020249],[-5.927141,107.020196],[-5.927461,107.020356],[-5.928048,107.020889],[-5.927995,107.021156],[-5.927461,107.020889],[-5.9265,107.021795],[-5.926553,107.021848]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:1.33,&quot;c&quot;:[[-5.924312,107.01865],[-5.924526,107.018543],[-5.926127,107.01865],[-5.927515,107.019183],[-5.928956,107.018704],[-5.93029,107.017851],[-5.930344,107.017904],[-5.929703,107.018544],[-5.929383,107.018597],[-5.928476,107.01897],[-5.927568,107.01945],[-5.926928,107.019343],[-5.926607,107.019023],[-5.926074,107.018757],[-5.924686,107.018756]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:2.12,&quot;c&quot;:[[-5.923832,107.019716],[-5.924045,107.020035],[-5.924365,107.019982],[-5.924846,107.019716],[-5.924953,107.019769],[-5.924686,107.020089],[-5.924846,107.020355],[-5.925006,107.020249],[-5.925059,107.020302],[-5.924525,107.020782],[-5.924525,107.020942],[-5.925112,107.021422],[-5.925219,107.021848],[-5.924472,107.021848],[-5.923885,107.021208],[-5.923832,107.020568],[-5.923725,107.020408],[-5.923778,107.020249],[-5.923672,107.020142],[-5.923725,107.019822]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:0.19,&quot;c&quot;:[[-5.917428,107.012145],[-5.917695,107.011932],[-5.917855,107.011559],[-5.918069,107.011666],[-5.917642,107.012305]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:0.21,&quot;c&quot;:[[-5.917428,107.015343],[-5.917588,107.015503],[-5.917374,107.015877],[-5.917107,107.015717],[-5.917107,107.01545]]},{&quot;k&quot;:&quot;sedang&quot;,&quot;a&quot;:4.22,&quot;c&quot;:[[-5.917054,107.015184],[-5.916734,107.014757],[-5.918442,107.012732],[-5.918762,107.012519],[-5.918389,107.011932],[-5.918229,107.011293],[-5.918549,107.011026],[-5.918816,107.010546],[-5.919083,107.011453],[-5.920203,107.013478],[-5.919563,107.013691],[-5.919029,107.012945],[-5.918869,107.012839],[-5.917855,107.014011],[-5.917161,107.01513]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:0.17,&quot;c&quot;:[[-5.940486,107.010977],[-5.940807,107.010551],[-5.940753,107.010497],[-5.940914,107.010391],[-5.941074,107.010551],[-5.9407,107.010977]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:9.8,&quot;c&quot;:[[-5.934507,107.019451],[-5.935201,107.019025],[-5.935681,107.019398],[-5.936161,107.019558],[-5.936588,107.019398],[-5.936909,107.019398],[-5.937336,107.019078],[-5.937763,107.018919],[-5.938083,107.019239],[-5.938136,107.019398],[-5.93803,107.019931],[-5.93835,107.020251],[-5.939097,107.021851],[-5.935948,107.02185],[-5.935307,107.020464],[-5.93504,107.020304],[-5.934987,107.020091],[-5.934507,107.019558]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:5.85,&quot;c&quot;:[[-5.933174,107.010976],[-5.932961,107.010549],[-5.932961,107.010016],[-5.933281,107.008417],[-5.933441,107.008257],[-5.934989,107.008257],[-5.935149,107.008577],[-5.935256,107.00911],[-5.935363,107.009217],[-5.935523,107.009963],[-5.934348,107.010496],[-5.933654,107.010709]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:0.73,&quot;c&quot;:[[-5.932212,107.020357],[-5.932318,107.020303],[-5.932532,107.020517],[-5.932692,107.020997],[-5.933012,107.021263],[-5.933119,107.021476],[-5.933012,107.02169],[-5.933119,107.021849],[-5.932638,107.021849],[-5.932745,107.021743],[-5.932745,107.021476],[-5.932425,107.021103],[-5.932211,107.021263],[-5.931998,107.02121],[-5.932318,107.02089],[-5.932105,107.020623]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:6.48,&quot;c&quot;:[[-5.931252,107.014973],[-5.931626,107.01428],[-5.932106,107.014067],[-5.932373,107.014067],[-5.933067,107.014387],[-5.933814,107.01492],[-5.934721,107.016093],[-5.934614,107.016253],[-5.933226,107.016946],[-5.933066,107.016946]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:26.39,&quot;c&quot;:[[-5.929865,107.007457],[-5.930026,107.007457],[-5.931306,107.008577],[-5.930986,107.010495],[-5.931839,107.012095],[-5.930985,107.012628],[-5.930985,107.013107],[-5.931465,107.014173],[-5.931305,107.014333],[-5.930771,107.015666],[-5.930558,107.015986],[-5.930131,107.016305],[-5.929544,107.015719],[-5.92949,107.015452],[-5.929597,107.014706],[-5.929437,107.014546],[-5.92853,107.014493],[-5.928316,107.014226],[-5.928423,107.011987],[-5.927036,107.010708],[-5.927036,107.010548]]},{&quot;k&quot;:&quot;jarang&quot;,&quot;a&quot;:18.53,&quot;c&quot;:[[-5.925114,107.012733],[-5.925274,107.012733],[-5.926021,107.013426],[-5.926502,107.014066],[-5.927516,107.015079],[-5.927729,107.016038],[-5.927462,107.016571],[-5.927462,107.016785],[-5.927995,107.018597],[-5.927995,107.018917],[-5.927835,107.019023],[-5.927728,107.018917],[-5.927622,107.019023],[-5.927141,107.01865],[-5.926287,107.018277],[-5.925914,107.01801],[-5.925113,107.01801],[-5.924846,107.017744],[-5.924846,107.017424],[-5.924633,107.016677],[-5.924473,107.016411],[-5.924526,107.016358],[-5.923459,107.014598],[-5.923352,107.014332],[-5.923619,107.014172],[-5.924313,107.013426],[-5.924527,107.013319]]}]};
-
-      const STATS_BY_YEAR = {&quot;2025&quot;:{&quot;lebat&quot;:[14,169.87,345],&quot;sedang&quot;:[10,27.01,123],&quot;jarang&quot;:[9,89.27,138]},&quot;2024&quot;:{&quot;lebat&quot;:[10,166.08,275],&quot;sedang&quot;:[8,19.21,89],&quot;jarang&quot;:[8,68.15,89]},&quot;2023&quot;:{&quot;lebat&quot;:[11,131.68,287],&quot;sedang&quot;:[9,18.91,96],&quot;jarang&quot;:[8,67.52,95]},&quot;2022&quot;:{&quot;lebat&quot;:[11,126.62,223],&quot;sedang&quot;:[8,21.88,132],&quot;jarang&quot;:[8,87.94,145]},&quot;2021&quot;:{&quot;lebat&quot;:[13,131.65,231],&quot;sedang&quot;:[10,22.58,143],&quot;jarang&quot;:[7,67.95,110]}};
-
-
-
-      const map = L.map(&quot;map&quot;, {
-
-        center: [-5.93406, 106.99457],
-
-        zoom: 14,
-
-        minZoom: 11,
-
-        maxZoom: 18,
-
-        zoomControl: false,
-
-        attributionControl: false
-
-      });
-
-      map.fitBounds(TARGET_BOUNDS, { padding: [0, 0] });
-
-
-
-      const lightGrayBase = L.tileLayer(
-
-        &quot;https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}&quot;,
-
-        { maxZoom: 16 }
-
-      ).addTo(map);
-
-      const lightGrayLabels = L.tileLayer(
-
-        &quot;https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}&quot;,
-
-        { maxZoom: 16 }
-
-      ).addTo(map);
-
-      const satelliteBase = L.tileLayer(
-
-        &quot;https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}&quot;,
-
-        { maxZoom: 18 }
-
-      );
-
-
-
-      const scaleCtrl = L.control.scale({
-
-        position: &quot;bottomleft&quot;, metric: true, imperial: false, maxWidth: 100
-
-      }).addTo(map);
-
-      document.getElementById(&quot;scale-anchor&quot;).appendChild(scaleCtrl.getContainer());
-
-
-
-      const overlayGroup = L.layerGroup().addTo(map);
-
+      let DATA_BY_YEAR = {};
+      let STATS_BY_YEAR = {};
       let customGeoJsonLayer = null;
-
-      let activeEdition = &quot;2021&quot;;
-
+      let activeEdition = "2021";
       const hiddenClasses = new Set();
 
+      const map = L.map("map", {
+        center: [-5.93406, 106.99457],
+        zoom: 14,
+        minZoom: 11,
+        maxZoom: 19,
+        zoomControl: false,
+        attributionControl: false
+      });
 
+      const grayBase = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom: 19 }
+      );
+      const grayLabels = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom: 19 }
+      );
+      const satBase = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom: 19 }
+      );
+      grayBase.addTo(map);
+      grayLabels.addTo(map);
+      const overlayGroup = L.layerGroup().addTo(map);
 
       function normalizeClass(raw) {
-
-        const v = String(raw || &quot;&quot;).toLowerCase();
-
-        if (v.includes(&quot;lebat&quot;) || v.includes(&quot;padat&quot;) || v.includes(&quot;dense&quot;)) return &quot;lebat&quot;;
-
-        if (v.includes(&quot;sedang&quot;) || v.includes(&quot;medium&quot;)) return &quot;sedang&quot;;
-
-        if (v.includes(&quot;jarang&quot;) || v.includes(&quot;sparse&quot;)) return &quot;jarang&quot;;
-
-        return &quot;lain&quot;;
-
+        const v = String(raw || "").toLowerCase();
+        if (v.includes("lebat") || v.includes("padat") || v.includes("dense")) return "lebat";
+        if (v.includes("sedang") || v.includes("medium")) return "sedang";
+        if (v.includes("jarang") || v.includes("sparse")) return "jarang";
+        return "lain";
       }
-
-
 
       function updateInfoStats() {
-
-        const titleInfo = document.getElementById(&quot;info-title&quot;);
-
-        const descInfo = document.getElementById(&quot;info-desc&quot;);
-
-        const statGrid = document.getElementById(&quot;stat-grid&quot;);
-
-        const yr = activeEdition || &quot;2021&quot;;
-
+        const titleInfo = document.getElementById("info-title");
+        const descInfo = document.getElementById("info-desc");
+        const statGrid = document.getElementById("stat-grid");
+        const yr = activeEdition || "2021";
         const s = STATS_BY_YEAR[yr];
-
-        titleInfo.textContent = &quot;Mangrove &quot; + yr + &quot; — Muara Gembong / Ci Tarum&quot;;
-
-        descInfo.innerHTML = (yr === &quot;2025&quot; || yr === &quot;2022&quot;)
-
-          ? &quot;Poligon vektor hasil digitasi langsung dari tangkapan layar &lt;strong&gt;PPEPD KLH/BPLH&lt;/strong&gt; (skala &lt;code&gt;300 m&lt;/code&gt; = 51 px &amp;rarr; &lt;strong&gt;5,88 m/px&lt;/strong&gt;).&quot;
-
-          : &quot;Poligon vektor hasil digitasi langsung dari tangkapan layar &lt;strong&gt;PPEPD KLH/BPLH&lt;/strong&gt; (skala &lt;code&gt;300 m&lt;/code&gt; = 52 px &amp;rarr; &lt;strong&gt;5,77 m/px&lt;/strong&gt;).&quot;;
-
+        titleInfo.textContent = "Mangrove " + yr + " — Muara Gembong / Ci Tarum";
+        descInfo.innerHTML = (yr === "2025" || yr === "2022")
+          ? "Poligon vektor hasil digitasi langsung dari tangkapan layar <strong>PPEPD KLH/BPLH</strong> (skala <code>300 m</code> = 51 px &rarr; <strong>5,88 m/px</strong>)."
+          : "Poligon vektor hasil digitasi langsung dari tangkapan layar <strong>PPEPD KLH/BPLH</strong> (skala <code>300 m</code> = 52 px &rarr; <strong>5,77 m/px</strong>).";
         if (s) {
-
           statGrid.innerHTML =
-
-            &quot;&lt;div class=&#39;stat-box&#39;&gt;&lt;strong&gt;&quot; + s.lebat[1].toFixed(1).replace(&quot;.&quot;, &quot;,&quot;) + &quot; ha&lt;/strong&gt;&lt;span&gt;Lebat (&quot; + s.lebat[0] + &quot;)&lt;/span&gt;&lt;/div&gt;&quot; +
-
-            &quot;&lt;div class=&#39;stat-box&#39;&gt;&lt;strong&gt;&quot; + s.sedang[1].toFixed(1).replace(&quot;.&quot;, &quot;,&quot;) + &quot; ha&lt;/strong&gt;&lt;span&gt;Sedang (&quot; + s.sedang[0] + &quot;)&lt;/span&gt;&lt;/div&gt;&quot; +
-
-            &quot;&lt;div class=&#39;stat-box&#39;&gt;&lt;strong&gt;&quot; + s.jarang[1].toFixed(1).replace(&quot;.&quot;, &quot;,&quot;) + &quot; ha&lt;/strong&gt;&lt;span&gt;Jarang (&quot; + s.jarang[0] + &quot;)&lt;/span&gt;&lt;/div&gt;&quot;;
-
+            "<div class='stat-box'><strong>" + s.lebat[1].toFixed(1).replace(".", ",") + " ha</strong><span>Lebat (" + s.lebat[0] + ")</span></div>" +
+            "<div class='stat-box'><strong>" + s.sedang[1].toFixed(1).replace(".", ",") + " ha</strong><span>Sedang (" + s.sedang[0] + ")</span></div>" +
+            "<div class='stat-box'><strong>" + s.jarang[1].toFixed(1).replace(".", ",") + " ha</strong><span>Jarang (" + s.jarang[0] + ")</span></div>";
         }
-
       }
-
-
 
       function renderOverlay() {
-
-        const titleEl = document.getElementById(&quot;legend-title&quot;);
-
+        const titleEl = document.getElementById("legend-title");
         overlayGroup.clearLayers();
-
         updateInfoStats();
 
-
-
         if (!activeEdition) {
-
-          titleEl.textContent = &quot;Kerapatan · layer disembunyikan&quot;;
-
+          titleEl.textContent = "Kerapatan · layer disembunyikan";
           return;
-
         }
-
         titleEl.textContent = customGeoJsonLayer
-
-          ? &quot;Kerapatan · GeoJSON kustom (&quot; + activeEdition + &quot;)&quot;
-
-          : &quot;Kerapatan · edisi &quot; + activeEdition;
-
-
+          ? "Kerapatan · GeoJSON kustom (" + activeEdition + ")"
+          : "Kerapatan · edisi " + activeEdition;
 
         if (customGeoJsonLayer) {
-
           customGeoJsonLayer.eachLayer(function (layer) {
-
-            const p = (layer.feature &amp;&amp; layer.feature.properties) || {};
-
-            const k = normalizeClass(p.kerapatan || p.kelas || p.density || p.class || p.KET);
-
-            if (hiddenClasses.has(k)) {
-
-              layer.setStyle({ fillOpacity: 0, opacity: 0 });
-
-            } else {
-
-              const st = CLASS_STYLE[k];
-
-              layer.setStyle({ color: st.stroke, weight: 1, fillColor: st.fill, fillOpacity: st.opacity, opacity: 0.9 });
-
+            const props = (layer.feature && layer.feature.properties) || {};
+            const cls = normalizeClass(props.kerapatan || props.kelas || props.class || props.density || props.status);
+            if (!hiddenClasses.has(cls)) {
+              const st = CLASS_STYLE[cls];
+              layer.setStyle({
+                fillColor: st.fill, color: st.stroke,
+                weight: 0.7, fillOpacity: st.opacity, opacity: 0.85
+              });
+              overlayGroup.addLayer(layer);
             }
-
           });
-
-          overlayGroup.addLayer(customGeoJsonLayer);
-
           return;
-
         }
-
-
 
         const list = DATA_BY_YEAR[activeEdition] || [];
-
         list.forEach(function (f) {
-
           if (hiddenClasses.has(f.k)) return;
-
-          const st = CLASS_STYLE[f.k];
-
+          const st = CLASS_STYLE[f.k] || CLASS_STYLE.lain;
           const poly = L.polygon(f.c, {
-
-            color: st.stroke,
-
-            weight: 0.85,
-
             fillColor: st.fill,
-
-            fillOpacity: st.opacity
-
+            color: st.stroke,
+            weight: 0.65,
+            fillOpacity: st.opacity,
+            opacity: 0.8
           });
-
           poly.bindPopup(
-
-            &quot;&lt;strong&gt;Mangrove Muara Gembong (&quot; + activeEdition + &quot;)&lt;/strong&gt;&lt;br&gt;&quot; +
-
-            &quot;Luas poligon: &lt;strong&gt;&quot; + f.a.toFixed(2).replace(&quot;.&quot;, &quot;,&quot;) + &quot; ha&lt;/strong&gt;&lt;br&gt;&quot; +
-
-            &quot;&lt;span class=&#39;popup-badge&#39; style=&#39;background:&quot; + st.fill + &quot;;color:&quot; + st.text + &quot;;&#39;&gt;&quot; + st.label + &quot; (&quot; + st.fill + &quot;)&lt;/span&gt;&quot;
-
+            "<strong>Mangrove " + st.label + " (" + activeEdition + ")</strong><br/>" +
+            "Luas terhitung: <b>" + f.a.toFixed(2).replace(".", ",") + " ha</b><br/>" +
+            "Warna peta: <code>" + st.fill + "</code>"
           );
-
-          poly.on(&quot;mouseover&quot;, function () {
-
-            poly.setStyle({ weight: 2, fillOpacity: 0.98 });
-
-          });
-
-          poly.on(&quot;mouseout&quot;, function () {
-
-            poly.setStyle({ weight: 0.85, fillOpacity: st.opacity });
-
-          });
-
           overlayGroup.addLayer(poly);
-
         });
-
       }
 
-
-
-      renderOverlay();
-
-
-
-      document.getElementById(&quot;btn-reset&quot;).addEventListener(&quot;click&quot;, function () {
-
-        map.fitBounds(TARGET_BOUNDS, { padding: [0, 0] });
-
-      });
-
-      document.getElementById(&quot;btn-zoom-in&quot;).addEventListener(&quot;click&quot;, function () { map.zoomIn(); });
-
-      document.getElementById(&quot;btn-zoom-out&quot;).addEventListener(&quot;click&quot;, function () { map.zoomOut(); });
-
-
-
-      const shell = document.getElementById(&quot;map-shell&quot;);
-
-      const fsLabel = document.getElementById(&quot;fullscreen-label&quot;);
-
-      function updateFsState(isFs) {
-
-        shell.classList.toggle(&quot;is-fullscreen&quot;, isFs);
-
-        fsLabel.textContent = isFs ? &quot;Keluar layar penuh&quot; : &quot;Layar penuh&quot;;
-
-        setTimeout(function () { map.invalidateSize(); }, 180);
-
-      }
-
-      document.getElementById(&quot;btn-fullscreen&quot;).addEventListener(&quot;click&quot;, function () {
-
-        const isNativeFs = !!document.fullscreenElement;
-
-        const isCssFs = shell.classList.contains(&quot;is-fullscreen&quot;);
-
-        if (!isNativeFs &amp;&amp; !isCssFs) {
-
-          if (shell.requestFullscreen) {
-
-            shell.requestFullscreen().then(function () { updateFsState(true); }).catch(function () { updateFsState(true); });
-
-          } else { updateFsState(true); }
-
-        } else {
-
-          if (document.fullscreenElement &amp;&amp; document.exitFullscreen) { document.exitFullscreen().catch(function () {}); }
-
-          updateFsState(false);
-
+      function updateScaleBar() {
+        const y = map.getSize().y / 2;
+        const mPerPx = map.distance(
+          map.containerPointToLatLng([0, y]),
+          map.containerPointToLatLng([100, y])
+        ) / 100;
+        const steps = [50, 100, 200, 300, 500, 1000, 2000, 5000];
+        let target = steps[0];
+        for (const s of steps) {
+          if (s / mPerPx >= 48) { target = s; break; }
         }
+        const px = Math.round(target / mPerPx);
+        const el = document.getElementById("scale-label");
+        el.style.width = Math.max(48, Math.min(180, px)) + "px";
+        el.textContent = target >= 1000 ? (target / 1000) + " km" : target + " m";
+      }
 
-      });
+      map.on("zoomend moveend", updateScaleBar);
+      map.fitBounds(TARGET_BOUNDS, { padding: [12, 12] });
+      updateScaleBar();
 
-      document.addEventListener(&quot;fullscreenchange&quot;, function () { updateFsState(!!document.fullscreenElement); });
-
-
-
-      document.getElementById(&quot;edition-select&quot;).addEventListener(&quot;change&quot;, function (e) {
-
-        customGeoJsonLayer = null;
-
-        activeEdition = e.target.value;
-
-        renderOverlay();
-
-      });
-
-
-
-      document.querySelectorAll(&quot;.legend-item&quot;).forEach(function (el) {
-
-        el.addEventListener(&quot;click&quot;, function () {
-
-          const k = el.getAttribute(&quot;data-kelas&quot;);
-
-          if (hiddenClasses.has(k)) { hiddenClasses.delete(k); el.classList.remove(&quot;is-muted&quot;); }
-
-          else { hiddenClasses.add(k); el.classList.add(&quot;is-muted&quot;); }
-
+      fetch("./data-mangrove-2021-2025.json")
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (json) {
+          DATA_BY_YEAR = json.data || {};
+          STATS_BY_YEAR = json.stats || {};
           renderOverlay();
-
+        })
+        .catch(function () {
+          document.getElementById("info-desc").innerHTML =
+            "File <code>data-mangrove-2021-2025.json</code> belum ditemukan di folder yang sama. Upload file tersebut atau pakai tombol <b>Ganti dengan GeoJSON Resmi</b> di bawah.";
         });
 
+      document.getElementById("edition-select").addEventListener("change", function (e) {
+        activeEdition = e.target.value;
+        renderOverlay();
       });
 
-
-
-      const btnInfo = document.getElementById(&quot;btn-info&quot;);
-
-      const infoPopover = document.getElementById(&quot;info-popover&quot;);
-
-      btnInfo.addEventListener(&quot;click&quot;, function (e) { e.stopPropagation(); infoPopover.classList.toggle(&quot;open&quot;); });
-
-      infoPopover.addEventListener(&quot;click&quot;, function (e) { e.stopPropagation(); });
-
-      document.addEventListener(&quot;click&quot;, function () { infoPopover.classList.remove(&quot;open&quot;); });
-
-
-
-      const btnGray = document.getElementById(&quot;base-gray&quot;);
-
-      const btnSat = document.getElementById(&quot;base-sat&quot;);
-
-      btnGray.addEventListener(&quot;click&quot;, function () {
-
-        if (!map.hasLayer(lightGrayBase)) {
-
-          map.removeLayer(satelliteBase);
-
-          lightGrayBase.addTo(map);
-
-          lightGrayLabels.addTo(map);
-
+      document.getElementById("legend-items").addEventListener("click", function (e) {
+        const item = e.target.closest(".legend-item");
+        if (!item) return;
+        const cls = item.dataset.cls;
+        if (hiddenClasses.has(cls)) {
+          hiddenClasses.delete(cls);
+          item.classList.remove("muted");
+        } else {
+          hiddenClasses.add(cls);
+          item.classList.add("muted");
         }
-
-        btnGray.classList.add(&quot;active&quot;); btnSat.classList.remove(&quot;active&quot;);
-
+        renderOverlay();
       });
 
-      btnSat.addEventListener(&quot;click&quot;, function () {
+      document.getElementById("btn-fit").addEventListener("click", function () {
+        map.fitBounds(TARGET_BOUNDS, { padding: [12, 12] });
+      });
 
-        if (!map.hasLayer(satelliteBase)) {
+      document.getElementById("btn-zoom-in").addEventListener("click", function () { map.zoomIn(); });
+      document.getElementById("btn-zoom-out").addEventListener("click", function () { map.zoomOut(); });
 
-          map.removeLayer(lightGrayBase);
-
-          map.removeLayer(lightGrayLabels);
-
-          satelliteBase.addTo(map);
-
+      document.getElementById("btn-full").addEventListener("click", function () {
+        const shell = document.getElementById("map-shell");
+        if (!document.fullscreenElement) {
+          if (shell.requestFullscreen) shell.requestFullscreen();
+        } else {
+          document.exitFullscreen();
         }
-
-        btnSat.classList.add(&quot;active&quot;); btnGray.classList.remove(&quot;active&quot;);
-
+      });
+      document.addEventListener("fullscreenchange", function () {
+        document.getElementById("btn-full-label").textContent =
+          document.fullscreenElement ? "Keluar layar penuh" : "Layar penuh";
+        setTimeout(function () { map.invalidateSize(); }, 180);
       });
 
+      document.getElementById("btn-info").addEventListener("click", function () {
+        document.getElementById("info-popover").classList.toggle("open");
+      });
 
+      document.getElementById("base-gray").addEventListener("click", function () {
+        map.removeLayer(satBase);
+        if (!map.hasLayer(grayBase)) grayBase.addTo(map);
+        if (!map.hasLayer(grayLabels)) grayLabels.addTo(map);
+        this.classList.add("active");
+        document.getElementById("base-sat").classList.remove("active");
+      });
+      document.getElementById("base-sat").addEventListener("click", function () {
+        map.removeLayer(grayBase);
+        map.removeLayer(grayLabels);
+        if (!map.hasLayer(satBase)) satBase.addTo(map);
+        this.classList.add("active");
+        document.getElementById("base-gray").classList.remove("active");
+      });
 
-      document.getElementById(&quot;geojson-upload&quot;).addEventListener(&quot;change&quot;, function (e) {
-
-        const file = e.target.files &amp;&amp; e.target.files[0];
-
-        const statusEl = document.getElementById(&quot;upload-status&quot;);
-
+      document.getElementById("geojson-upload").addEventListener("change", function (e) {
+        const file = e.target.files[0];
         if (!file) return;
-
+        const status = document.getElementById("upload-status");
         const reader = new FileReader();
-
         reader.onload = function (ev) {
-
           try {
-
-            const data = JSON.parse(String(ev.target.result));
-
-            customGeoJsonLayer = L.geoJSON(data, {
-
+            const gj = JSON.parse(ev.target.result);
+            customGeoJsonLayer = L.geoJSON(gj, {
               onEachFeature: function (feature, layer) {
-
-                const p = feature.properties || {};
-
-                const nama = p.nama || p.name || p.DESA || &quot;Poligon Mangrove&quot;;
-
-                const kelasRaw = p.kerapatan || p.kelas || p.density || p.class || p.KET || &quot;Tidak tercatat&quot;;
-
-                const st = CLASS_STYLE[normalizeClass(kelasRaw)];
-
-                layer.bindPopup(&quot;&lt;strong&gt;&quot; + nama + &quot;&lt;/strong&gt;&lt;br&gt;&lt;span class=&#39;popup-badge&#39; style=&#39;background:&quot; + st.fill + &quot;;color:&quot; + st.text + &quot;;&#39;&gt;&quot; + kelasRaw + &quot;&lt;/span&gt;&quot;);
-
+                const props = feature.properties || {};
+                const cls = normalizeClass(props.kerapatan || props.kelas || props.class || props.density || props.status);
+                layer.bindPopup("<strong>" + (CLASS_STYLE[cls].label) + "</strong><br/>Sumber: GeoJSON kustom");
               }
-
             });
-
-            activeEdition = activeEdition || &quot;2021&quot;;
-
-            document.getElementById(&quot;edition-select&quot;).value = activeEdition;
-
+            activeEdition = activeEdition || "2021";
+            document.getElementById("edition-select").value = activeEdition;
             renderOverlay();
-
-            const bounds = customGeoJsonLayer.getBounds();
-
-            if (bounds.isValid()) { map.fitBounds(bounds, { padding: [20, 20] }); }
-
-            statusEl.textContent = &quot;Berhasil memuat: &quot; + file.name;
-
+            if (customGeoJsonLayer.getBounds().isValid()) {
+              map.fitBounds(customGeoJsonLayer.getBounds(), { padding: [20, 20] });
+            }
+            status.textContent = "Berhasil memuat: " + file.name;
           } catch (err) {
-
-            statusEl.textContent = &quot;Format JSON/GeoJSON tidak valid.&quot;;
-
+            status.textContent = "Gagal membaca GeoJSON: " + err.message;
           }
-
         };
-
         reader.readAsText(file);
-
       });
-
     })();
-
-  &lt;/script&gt;
-
-&lt;/body&gt;
-
-&lt;/html&gt;
+  </script>
+</body>
+</html>
